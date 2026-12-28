@@ -1537,6 +1537,7 @@ test.describe("7. White label and the portal API", () => {
 const PUBLIC_PAGES = [
   "/", "/training", "/training/courses", "/training/pricing", "/training/cqc-compliance", "/training/care-certificate",
   "/training/mandatory-training", "/care-training-manchester-stockport", "/contact", "/privacy", "/verify", "/developers",
+  "/free-trial",
 ];
 const CLAIM_WORDS = /\b(accredited|CPD|CQC[- ]approved|approved by (the )?CQC|certified)\b/gi;
 

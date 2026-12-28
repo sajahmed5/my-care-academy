@@ -195,8 +195,8 @@ test.describe("a carer's file (manager)", () => {
     await page.reload();
     await expect(page.getByLabel("Start date")).toHaveValue("2026-10-25");
     await expect(page.getByLabel("Job title")).toHaveValue("Care worker <b>QA</b>");
-    // Probation runs six months from the start: ends 25 Apr 2027.
-    await expect(page.getByText("Ends 25 Apr 2027")).toBeVisible();
+    // Probation runs three months from the start: ends 25 Jan 2027.
+    await expect(page.getByText("Ends 25 Jan 2027")).toBeVisible();
     await expect(page.getByText("Due 25 Nov 2026")).toBeVisible();
     const emp = (await adminDb().from("staff_employment").select("start_date, job_title, probation_status").eq("user_id", carer.id).single()).data!;
     expect(emp).toMatchObject({ start_date: "2026-10-25", job_title: "Care worker <b>QA</b>", probation_status: "in_probation" });
@@ -593,6 +593,12 @@ test.describe("holidays", () => {
     // The carer asks for two stretches of leave from their own page.
     const first = { from: day(1), to: day(2) };
     const second = { from: day(10), to: day(11) };
+    // The page counts this holiday year only (January to December for the QA
+    // company), so late in December some of this falls in the next one.
+    const thisYear = (...asks: { from: string }[]) => 2 * asks.filter((a) => a.from.slice(0, 4) === today().slice(0, 4)).length;
+    const waiting = async (days: number) => {
+      if (days) await expect(mine.getByText(`waiting ${days} days`)).toBeVisible();
+    };
     const { context, page: mine } = await signIn(browser, carer.email, carer.password);
     await mine.goto("/learn/hr");
     await expect(mine.getByText("20 days left")).toBeVisible();
@@ -612,10 +618,12 @@ test.describe("holidays", () => {
     await ask(first.from, first.to, "2");
     await expect(mine.getByRole("status")).toContainText("Saved.");
     await expect(mine.getByText(`${uk(first.from)} to ${uk(first.to)}`)).toBeVisible();
-    await expect(mine.getByText("waiting 2 days")).toBeVisible();
+    await waiting(thisYear(first));
     await ask(second.from, second.to, "2");
     await expect(mine.getByRole("status")).toContainText("Saved.");
-    await expect(mine.getByText("waiting 4 days")).toBeVisible();
+    // "Saved." may still be the first one's: wait for the second to be listed.
+    await expect(mine.getByText(`${uk(second.from)} to ${uk(second.to)}`)).toBeVisible();
+    await waiting(thisYear(first, second));
 
     // The manager decides, from the Holidays page.
     const when = (iso: string) => uk(iso, { weekday: "short", day: "numeric", month: "short" });
@@ -635,7 +643,8 @@ test.describe("holidays", () => {
     await row2.getByPlaceholder("Why (it goes in their email)").fill("Too many off that week");
     await row2.getByRole("button", { name: "Decline", exact: true }).click();
     await expect(requests).toHaveCount(0, { timeout: 15_000 });
-    await expect(page.getByText("Off later this week").locator("..")).toContainText(carer.name);
+    // The strip at the top of the page (seven days from today) has them now.
+    await expect(page.locator("section", { has: page.getByRole("heading", { name: "Who's off this week" }) })).toContainText(carer.name);
 
     // What the database says.
     const { data: rows } = await adminDb().from("leave_requests").select("start_date, status, decision_note, amount").eq("user_id", carer.id).order("start_date");
@@ -648,11 +657,12 @@ test.describe("holidays", () => {
     // which documents why it doesn't.
 
     // The allowance arithmetic: 20 given, 2 booked ahead, 18 left.
+    const booked = thisYear(first);
     await page.goto(`/org/staff/${carer.id}?section=employment&sub=holidays`);
-    await expect(page.getByText("Taken 0 days · booked 2 days · 18 days left")).toBeVisible();
+    await expect(page.getByText(booked ? `Taken 0 days · booked ${booked} days · ${20 - booked} days left` : "20 days left")).toBeVisible();
     await mine.reload();
-    await expect(mine.getByText("18 days left")).toBeVisible();
-    await expect(mine.getByText("booked 2 days")).toBeVisible();
+    await expect(mine.getByText(`${20 - booked} days left`)).toBeVisible();
+    if (booked) await expect(mine.getByText(`booked ${booked} days`)).toBeVisible();
     await expect(mine.getByText("Too many off that week")).toBeVisible();
     await expect(mine.getByText("Declined")).toBeVisible();
     await context.close();
@@ -763,7 +773,7 @@ test.describe("probation", () => {
     await page.getByRole("button", { name: "Save" }).first().click();
     await expect(page.getByRole("status").filter({ hasText: "Saved." })).toBeVisible();
     await expect(page.getByText("1-month review")).toBeVisible();
-    await expect(page.getByText("3-month review")).toBeVisible();
+    await expect(page.getByText("2-month review")).toBeVisible();
     await expect(page.getByText("End of probation review")).toBeVisible();
     await expect(page.getByText("In probation")).toBeVisible();
     const line = page.locator("div", { has: page.getByText("1-month review", { exact: true }) }).filter({ has: page.getByRole("button", { name: "Book it" }) }).last();

@@ -58,14 +58,14 @@ describe("Training only, per carer", () => {
 });
 
 describe("the packages above it", () => {
-  it("are flat: £300, £450 and from £750", () => {
-    expect(FLAT_PRICE_GBP).toEqual({ core_forms: 300, core_recruitment: 450, full: 750 });
-    expect(monthlyListPrice("core_forms", 500)).toBe(300);
+  it("are flat: £299, £499 and from £899", () => {
+    expect(FLAT_PRICE_GBP).toEqual({ core_forms: 299, core_recruitment: 499, full: 899 });
+    expect(monthlyListPrice("core_forms", 500)).toBe(299);
     expect(monthlyListPrice("core", 20)).toBe(97.5);
   });
 
   it("offer Growth from the team size where it is cheaper: 73 carers", () => {
-    // 72 carers on Training only is £297; 73 is £300.50, past Growth's £300.
+    // 72 carers on Training only is £297; 73 is £300.50, past Growth's £299.
     expect(trainingOnlyPrice(72).total).toBe(297);
     expect(trainingOnlyPrice(73).total).toBe(300.5);
     expect(GROWTH_FROM_CARERS).toBe(73);
@@ -83,8 +83,8 @@ describe("how a price reads", () => {
   });
 
   it("labels each package for the console", () => {
-    expect(priceLabel("core_forms")).toEqual({ figure: "£300", per: "a month, unlimited carers" });
-    expect(priceLabel("full")).toEqual({ figure: "from £750", per: "a month, unlimited carers" });
+    expect(priceLabel("core_forms")).toEqual({ figure: "£299", per: "a month, unlimited carers" });
+    expect(priceLabel("full")).toEqual({ figure: "from £899", per: "a month, unlimited carers" });
     expect(priceLabel("core", 20)).toEqual({ figure: "£97.50", per: "a month for your 20 carers" });
     expect(priceLabel("core", 1)).toEqual({ figure: "£5", per: "a month for your 1 carer" });
     expect(priceLabel("core")).toEqual({ figure: "£5", per: "per carer a month, less as you grow" });
