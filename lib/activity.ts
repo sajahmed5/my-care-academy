@@ -267,6 +267,10 @@ export function describe(row: AuditRow, subject: string | null): string | null {
       return `Deleted ${str(d.email) ?? who} and their training history`;
     case "org.admin_invited":
       return `Invited ${str(d.email) ?? who} to the console as ${role(d.role)}`;
+    case "org.user_renamed": {
+      const to = str(d.to);
+      return to ? `Corrected ${str(d.from) ?? str(d.email) ?? who}'s name to ${to}` : `Corrected ${who}'s name`;
+    }
     case "org.user_role_changed":
       return `Made ${str(d.email) ?? who} ${role(d.to)} (was ${role(d.from)})`;
     case "org.user_removed":
