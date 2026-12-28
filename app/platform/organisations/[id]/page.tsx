@@ -332,7 +332,11 @@ export default async function OrganisationDetailPage({
               <CardTitle>Free trial</CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
-              <TrialPanel orgId={org.id} trialEndsAt={(org.trial_ends_at as string | null) ?? null} />
+              <TrialPanel
+                orgId={org.id}
+                trialEndsAt={(org.trial_ends_at as string | null) ?? null}
+                packageTier={org.package_tier as string}
+              />
               {demos.length > 0 && (
                 <div className="text-sm">
                   <p className="font-medium">Demos booked from the website</p>

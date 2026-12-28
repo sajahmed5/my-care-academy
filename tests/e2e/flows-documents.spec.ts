@@ -769,6 +769,31 @@ test.describe("4b. Platform admin: a trial company set up for three people", () 
   });
 });
 
+test("4c. Platform admin: a trial moved to Training only says so, and converts to it (issue report 108)", async ({ browser }) => {
+  const db = adminDb();
+  const { data: org, error } = await db
+    .from("organisations")
+    .insert({ name: `QA Training Trial ${Date.now()}`, package_tier: "core", trial_ends_at: new Date(Date.now() + 10 * 86_400_000).toISOString() })
+    .select("id")
+    .single();
+  expect(error).toBeNull();
+  const { context, page } = await pageAs(browser, "platformAdmin");
+  try {
+    await page.goto(`/platform/organisations/${org!.id}?section=settings`);
+    await expect(page.getByText(/Training only, ending at 11:59pm/)).toBeVisible();
+    await expect(page.getByText(/Enterprise, ending at/)).toHaveCount(0);
+    await expect(page.locator("#trial-convert")).toHaveValue("core");
+    // The package changed in Settings is the one the trial card then shows.
+    await page.locator("#package_tier").selectOption("core_forms");
+    await page.getByRole("button", { name: /^Save/ }).first().click();
+    await expect(page.getByText(/Growth, ending at 11:59pm/)).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("#trial-convert")).toHaveValue("core_forms");
+  } finally {
+    await context.close();
+    await db.from("organisations").delete().eq("id", org!.id);
+  }
+});
+
 test.describe("4. Platform admin: a throwaway organisation from invite to removal", () => {
   test.describe.configure({ mode: "serial" });
   let orgId = "";

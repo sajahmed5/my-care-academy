@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PACKAGE_TIERS } from "@/lib/organisations";
+import { PACKAGE_TIERS, tierLabel } from "@/lib/organisations";
 import { formatDate } from "@/lib/dates";
 import { TRIAL_DAYS, TRIAL_EXTEND_DAYS, daysLeftLabel, trialState, ukDateKey } from "@/lib/trial";
 import type { SaveState } from "@/app/platform/actions";
@@ -15,7 +15,16 @@ const selectClass = "flex h-9 w-full rounded-lg border border-input bg-backgroun
 const longDate = { weekday: "long", day: "numeric", month: "long", year: "numeric" } as const;
 
 /** Start, extend or convert a free trial (TRIAL.md). */
-export function TrialPanel({ orgId, trialEndsAt }: { orgId: string; trialEndsAt: string | null }) {
+export function TrialPanel({
+  orgId,
+  trialEndsAt,
+  packageTier,
+}: {
+  orgId: string;
+  trialEndsAt: string | null;
+  /** What they're on now: a trial starts on Enterprise, but Settings can change it. */
+  packageTier: string;
+}) {
   const [startState, start, starting] = useActionState<SaveState, FormData>(startTrialAction, {});
   const [extendState, extend, extending] = useActionState<SaveState, FormData>(extendTrialAction, {});
   const [convertState, convert, converting] = useActionState<SaveState, FormData>(convertTrialAction, {});
@@ -53,8 +62,9 @@ export function TrialPanel({ orgId, trialEndsAt }: { orgId: string; trialEndsAt:
             <span className="mr-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
               {daysLeftLabel(trial.daysLeft)}
             </span>
-            Enterprise, ending at 11:59pm on {ends}. Face-to-face booking, bespoke report building and AI are held
-            back until they convert.
+            {tierLabel(packageTier)}, ending at 11:59pm on {ends}.
+            {packageTier === "full" &&
+              " Face-to-face booking, bespoke report building and AI are held back until they convert."}
           </>
         ) : (
           <>
@@ -79,7 +89,8 @@ export function TrialPanel({ orgId, trialEndsAt }: { orgId: string; trialEndsAt:
         <input type="hidden" name="orgId" value={orgId} />
         <div className="w-48 space-y-1">
           <Label htmlFor="trial-convert">Convert to</Label>
-          <select id="trial-convert" name="tier" defaultValue="full" className={selectClass}>
+          {/* Keyed so it follows the package when Settings changes it. */}
+          <select key={packageTier} id="trial-convert" name="tier" defaultValue={packageTier} className={selectClass}>
             {[...PACKAGE_TIERS].reverse().map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}

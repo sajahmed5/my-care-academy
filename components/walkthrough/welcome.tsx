@@ -12,6 +12,7 @@ import { TRIAL_DAYS, daysLeftLabel } from "@/lib/trial";
 export function Welcome({
   firstName,
   orgName,
+  packageName,
   daysLeft,
   endsOn,
   onTour,
@@ -19,6 +20,8 @@ export function Welcome({
 }: {
   firstName: string | null;
   orgName: string | null;
+  /** The package they're trying, "Enterprise" unless we changed it. */
+  packageName: string;
   daysLeft: number;
   /** "Friday" or "Monday 9 November": the day the trial ends. */
   endsOn: string;
@@ -54,7 +57,7 @@ export function Welcome({
           Welcome to My Care Academy{firstName ? `, ${firstName}` : ""}
         </h1>
         <p className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-          You have everything in Enterprise for {TRIAL_DAYS} days. Take a two-minute tour of where things are, then work through a short list of things to try, so by {endsOn} you&apos;ll know whether it fits
+          You have everything in {packageName} for {TRIAL_DAYS} days. Take a two-minute tour of where things are, then work through a short list of things to try, so by {endsOn} you&apos;ll know whether it fits
           {orgName ? ` ${orgName}` : " your service"}.
         </p>
         <ul className="mt-4 grid gap-2.5 text-[15px]">

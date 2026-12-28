@@ -23,6 +23,7 @@ import { Walkthrough } from "@/components/walkthrough/walkthrough";
 import { codeOf, complianceChecks, readiness, rowFromLine, sortRows, type AttentionRow } from "@/lib/today";
 import { AttentionList, FigureCard, OwnTraining, ReadinessCard, SetupChecklist, TeamTraining, type SetupStep } from "./today/cards";
 import { isOverdue } from "@/lib/engine-logic";
+import { tierLabel } from "@/lib/organisations";
 import { WhosOffWeek } from "./today/whos-off-week";
 
 const NAME_CAP = 4;
@@ -300,6 +301,7 @@ export default async function OrgDashboard() {
       enabled={enabled}
       firstName={firstName}
       orgName={organisation?.name ?? null}
+      packageName={tierLabel((organisation?.package_tier as string | undefined) ?? "full")}
       daysLeft={trial.daysLeft}
       endsOn={formatDate(trial.endsAt.toISOString(), { weekday: "long", day: "numeric", month: "long" })}
     />
