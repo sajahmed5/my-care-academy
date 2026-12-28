@@ -87,7 +87,7 @@ export default function TrainingOnly({ features }: { features: string[] }) {
             onChange={(e) => setCarers(Number(e.target.value))}
             className="mt-2 w-full accent-[#134f63]"
           />
-          <div className="flex justify-between text-[11px] text-[#0f2f3c]/35">
+          <div className="flex justify-between text-[11px] text-[#0f2f3c]/70">
             <span>1</span>
             <span>50</span>
             <span>100</span>
