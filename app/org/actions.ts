@@ -9,6 +9,7 @@ import { requireConsole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createInvite } from "@/lib/invites";
+import { AccountInUseError, type InvitedPerson } from "@/lib/invite-outcome";
 import { anonymiseUserRecords, purgeUserFiles } from "@/lib/user-erasure";
 import { logAudit } from "@/lib/audit";
 import { fetchAll } from "@/lib/fetch-all";
@@ -241,8 +242,8 @@ export async function deleteStaffAction(
 export interface BulkState {
   ok?: boolean;
   error?: string;
-  created?: number;
-  failures?: { email: string; error: string }[];
+  /** Everyone in the file, with what happened to each. */
+  people?: InvitedPerson[];
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -268,22 +269,22 @@ export async function bulkInviteStaffAction(
   }
 
   const admin = createAdminClient();
-  let created = 0;
-  const failures: { email: string; error: string }[] = [];
+  const people: InvitedPerson[] = [];
   const seen = new Set<string>();
 
   for (const row of rows) {
     const email = (row.email ?? "").trim().toLowerCase();
     const role = ((row.role ?? "learner").trim().toLowerCase() || "learner") as UserRole;
+    const name = (row.name ?? "").trim();
     if (!email) continue;
     if (seen.has(email)) continue; // duplicate row in the file
     seen.add(email);
     if (!EMAIL_RE.test(email)) {
-      failures.push({ email, error: "Not a valid email address" });
+      people.push({ name, email, outcome: "failed", note: "Not a valid email address" });
       continue;
     }
     if (role !== "learner") {
-      failures.push({ email, error: "Console users are added from the Account page" });
+      people.push({ name, email, outcome: "failed", note: "Console users are added from the Account page" });
       continue;
     }
     try {
@@ -291,7 +292,7 @@ export async function bulkInviteStaffAction(
         email,
         role,
         organisationId: context.organisationId,
-        fullName: (row.name ?? "").trim(),
+        fullName: name,
         roleLabel: ROLE_LABELS[role],
         sentBy: context.userId,
       });
@@ -309,7 +310,7 @@ export async function bulkInviteStaffAction(
           await admin.from("users").insert({
             id: invite.userId,
             email,
-            full_name: (row.name ?? "").trim() || email,
+            full_name: name || email,
             role,
             organisation_id: context.organisationId,
           });
@@ -320,30 +321,41 @@ export async function bulkInviteStaffAction(
             .eq("id", invite.userId);
         }
       }
-      created += 1;
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : "Failed";
-      failures.push({
+      people.push({
+        name,
         email,
-        error: /already.*(registered|exists)/i.test(msg)
-          ? "Already has an account"
-          : msg,
+        outcome: invite.again ? "again" : "invited",
+        ...(!invite.sent && { note: "The email didn't send" }),
       });
+    } catch (e) {
+      if (e instanceof AccountInUseError) {
+        // A leaver is on the staff list too, but needs reactivating: say so.
+        people.push({ name, email, outcome: e.reason === "elsewhere" ? "elsewhere" : "here", ...(e.reason === "leaver" && { note: e.message }) });
+      } else {
+        people.push({ name, email, outcome: "failed", note: e instanceof Error ? e.message : "Failed" });
+      }
     }
   }
 
+  const count = (outcome: InvitedPerson["outcome"]) => people.filter((p) => p.outcome === outcome).length;
   await logAudit({
     context,
     action: "staff.bulk_invited",
     entity: "user",
-    detail: { created, failed: failures.length },
+    detail: {
+      created: count("invited"),
+      sent_again: count("again"),
+      already_here: count("here"),
+      other_company: count("elsewhere"),
+      failed: count("failed"),
+    },
   });
 
   await refreshDueBadge();
   revalidatePath("/org");
   revalidatePath("/org/learners");
   revalidatePath("/org/learners/admin");
-  return { ok: true, created, failures };
+  return { ok: true, people };
 }
 
 export interface AssignState {

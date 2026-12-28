@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { XlsxResult } from "@/lib/xlsx";
+import { groupOutcomes, type InvitedPerson } from "@/lib/invite-outcome";
 import { bulkInviteStaffAction, type BulkState } from "./actions";
 
 /**
@@ -282,26 +283,43 @@ export function CsvImport() {
         {state.error && (
           <span className="text-sm text-destructive">{state.error}</span>
         )}
-        {state.ok && (
-          <span className="text-sm text-green-700 dark:text-green-500">
-            {state.created} invited
-            {state.failures && state.failures.length > 0
-              ? `, ${state.failures.length} failed`
-              : ""}
-            .
-          </span>
-        )}
       </div>
 
-      {state.failures && state.failures.length > 0 && (
-        <ul className="text-xs text-destructive">
-          {state.failures.map((f) => (
-            <li key={f.email}>
-              {f.email}: {f.error}
-            </li>
-          ))}
-        </ul>
-      )}
+      {state.ok && state.people && <BulkResults people={state.people} />}
     </form>
+  );
+}
+
+/** Everyone in the file by name, under what happened to them (issue report 107). */
+function BulkResults({ people }: { people: InvitedPerson[] }) {
+  const groups = groupOutcomes(people);
+  return (
+    <div role="status" className="space-y-3">
+      {groups.length === 0 && <p className="text-sm text-muted-foreground">Nobody in the file to invite.</p>}
+      {groups.map((g) => {
+        const good = g.outcome === "invited" || g.outcome === "again";
+        return (
+          <section key={g.outcome} aria-label={g.title} className="rounded-lg border p-3">
+            <h3
+              className={`text-sm font-medium ${
+                good ? "text-green-700 dark:text-green-500" : g.outcome === "failed" ? "text-destructive" : ""
+              }`}
+            >
+              {g.title} ({g.people.length})
+            </h3>
+            {g.hint && <p className="mt-0.5 text-xs text-muted-foreground">{g.hint}</p>}
+            <ul className="mt-2 space-y-1.5 text-sm">
+              {g.people.map((p) => (
+                <li key={p.email} className="break-words">
+                  {p.name || p.email}
+                  {p.name && <span className="text-xs text-muted-foreground"> · {p.email}</span>}
+                  {p.note && <span className="block text-xs text-muted-foreground">{p.note}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
   );
 }

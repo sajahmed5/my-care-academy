@@ -499,10 +499,15 @@ test.describe("spreadsheet uploads (manager)", () => {
     await bulk.locator("input[type=file]").setInputFiles(csvFile("staff.csv", csv));
     await expect(page.getByText(/5 row\(s\) ready — 2 highlighted in red/)).toBeVisible();
     await page.getByRole("button", { name: "Invite 5 staff" }).click();
-    await expect(page.getByText("2 invited, 3 failed.")).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText("not-an-email: Not a valid email address")).toBeVisible();
-    await expect(page.getByText(`${process.env.QA_TEST_STAFF_EMAIL}: Already has an account`)).toBeVisible();
-    await expect(page.getByText(/sheet3@example.com: Console users are added from the Account page/)).toBeVisible();
+    // Everyone by name, under what happened to them (issue report 107).
+    const list = (name: string) => page.getByRole("region", { name, exact: true });
+    await expect(list("Invited")).toContainText("Invited (2)", { timeout: 30_000 });
+    await expect(list("Invited")).toContainText(`Run${tag} Sheet One Fakerun`);
+    await expect(list("Invited")).toContainText(`Run${tag} Sheet Two Fakerun`);
+    await expect(list("Already on your staff list")).toContainText("Already Here");
+    await expect(list("Couldn't be invited")).toContainText("Couldn't be invited (2)");
+    await expect(list("Couldn't be invited")).toContainText("Not a valid email address");
+    await expect(list("Couldn't be invited")).toContainText("Console users are added from the Account page");
     const { data: users } = await adminDb().from("users").select("email, role, organisation_id, full_name").in("email", [ok1, ok2]).order("email");
     expect(users).toEqual([
       { email: ok1, role: "learner", organisation_id: ORG(), full_name: `Run${tag} Sheet One Fakerun` },
@@ -510,6 +515,44 @@ test.describe("spreadsheet uploads (manager)", () => {
     ]);
     const { count } = await adminDb().from("users").select("id", { count: "exact", head: true }).eq("email", `qa-run-${tag}-sheet3@example.com`);
     expect(count).toBe(0);
+  });
+
+  test("someone still to set up with another company isn't invited or counted as invited", async ({ page }) => {
+    const elsewhere = `qa-run-${tag}-elsewhere@example.com`;
+    const pending = `qa-run-${tag}-pending@example.com`;
+    madeEmails.push(elsewhere, pending);
+    const db = adminDb();
+    const { data: other } = await db.from("organisations").select("id").neq("id", ORG()).limit(1).single();
+    for (const [email, organisation_id] of [[elsewhere, other!.id], [pending, ORG()]] as const) {
+      const { error } = await db.auth.admin.generateLink({
+        type: "invite",
+        email,
+        options: { data: { role: "learner", organisation_id, full_name: email } },
+      });
+      expect(error).toBeNull();
+    }
+
+    await page.goto("/org/learners/admin?section=invite");
+    await page.locator("input[type=file]").setInputFiles(
+      csvFile("staff.csv", `name,email,role\r\nElla Elsewhere,${elsewhere},learner\r\nPenny Pending,${pending},learner\r\n`),
+    );
+    await page.getByRole("button", { name: "Invite 2 staff" }).click();
+    const list = (name: string) => page.getByRole("region", { name, exact: true });
+    await expect(list("Already with another company")).toContainText("Ella Elsewhere", { timeout: 30_000 });
+    await expect(list("Invitation sent again")).toContainText("Penny Pending");
+    await expect(list("Invited")).toHaveCount(0);
+
+    // One at a time says the same.
+    await page.getByLabel("Full name").fill("Ella Elsewhere");
+    await page.getByLabel("Email").fill(elsewhere);
+    await page.getByRole("button", { name: "Invite staff member" }).click();
+    await expect(alertOf(page)).toContainText("Already has an account with another company");
+
+    // Nothing sent to them, and they haven't moved.
+    const { count } = await db.from("email_log").select("id", { count: "exact", head: true }).eq("to_email", elsewhere);
+    expect(count).toBe(0);
+    const { data: still } = await db.from("users").select("organisation_id").eq("email", elsewhere).single();
+    expect(still!.organisation_id).toBe(other!.id);
   });
 
   test("the staff spreadsheet with wrong columns or nothing in it", async ({ page }) => {

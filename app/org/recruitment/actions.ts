@@ -8,6 +8,7 @@ import { type UserContext, requireConsole, requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createInvite } from "@/lib/invites";
+import { AccountInUseError } from "@/lib/invite-outcome";
 import { logAudit } from "@/lib/audit";
 import { requireFeature } from "@/lib/entitlements";
 import { siteOrigin } from "@/lib/site-url";
@@ -587,23 +588,31 @@ export async function hireCandidateAction(
 
   // Their login: the candidate one becomes staff, or a new invite.
   let userId: string | null = null;
+  let noLogin: string | null = null;
   const welcome = opts.welcome && !!candidate.email;
   if (opts.createLearner && (await makeCandidateStaff(admin, candidateId, orgId, { email: !welcome }))) {
     userId = candidate.user_id as string;
   } else if (opts.createLearner && candidate.email) {
-    const result = await createInvite({
-      email: candidate.email as string,
-      role: "learner",
-      organisationId: orgId,
-      fullName: candidate.full_name as string,
-      roleLabel: "learner",
-      sentBy: context.userId,
-    });
-    userId = result.userId ?? null;
+    try {
+      const result = await createInvite({
+        email: candidate.email as string,
+        role: "learner",
+        organisationId: orgId,
+        fullName: candidate.full_name as string,
+        roleLabel: "learner",
+        sentBy: context.userId,
+      });
+      userId = result.userId ?? null;
+    } catch (e) {
+      // They're marked as hired by now, so carry on without a login and say why.
+      if (!(e instanceof AccountInUseError)) throw e;
+      noLogin = `No login made: ${candidate.email} ${e.message.charAt(0).toLowerCase()}${e.message.slice(1)}.`;
+    }
     if (userId) await admin.from("candidates").update({ user_id: userId }).eq("id", candidateId);
   }
 
   const said: string[] = ["Hired."];
+  if (noLogin) said.push(noLogin);
   let moved: string[] = [];
   let courses = 0;
   if (userId) {

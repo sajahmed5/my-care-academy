@@ -3,6 +3,7 @@ import { siteOrigin } from "@/lib/site-url";
 import { sendInviteEmail, sendPasswordResetEmail, type SendResult } from "@/lib/email";
 import type { UserRole } from "@/lib/auth";
 import { setupUrl } from "@/lib/account-setup";
+import { AccountInUseError, inviteBlocked } from "@/lib/invite-outcome";
 
 /**
  * Creates the account (a Supabase invite, so the auth user carries role and org
@@ -13,15 +14,31 @@ import { setupUrl } from "@/lib/account-setup";
  * set-password link at the moment it's pressed and keeps working for 14 days,
  * until the person first signs in. The invite's own link isn't used: it ran
  * out within hours, so an invitation sent one evening was dead by the next
- * morning (The Care Bureau, 4 Nov 2026). Throws if the email is in use.
+ * morning (The Care Bureau, 4 Nov 2026).
+ *
+ * Throws AccountInUseError if the email is in use, including by someone in
+ * another company who never finished setting up: generateLink would hand back
+ * that account as though it were new. `again` is true when it's this company's
+ * own person, still to set up, being sent their invitation again.
  */
 export async function createAccount(opts: {
   email: string;
   role: UserRole;
   organisationId: string | null;
   fullName?: string;
-}): Promise<{ userId: string; setupLink: string }> {
+}): Promise<{ userId: string; setupLink: string; again: boolean }> {
   const admin = createAdminClient();
+  // Supabase stores addresses in lower case.
+  const { data: existing, error: lookupError } = await admin
+    .from("users")
+    .select("organisation_id, role, status")
+    .eq("email", opts.email.trim().toLowerCase())
+    .limit(1)
+    .maybeSingle();
+  if (lookupError) throw new Error("The account couldn't be checked. Try again.");
+  const blocked = inviteBlocked(existing, opts);
+  if (blocked) throw new AccountInUseError(blocked);
+
   const { data, error } = await admin.auth.admin.generateLink({
     type: "invite",
     email: opts.email,
@@ -33,10 +50,14 @@ export async function createAccount(opts: {
       },
     },
   });
-  if (error) throw error;
+  if (error) {
+    // Past the check above, a used address is this company's own.
+    if (existing?.organisation_id && /already.*(registered|exists)/i.test(error.message)) throw new AccountInUseError("here");
+    throw error;
+  }
   const userId = data.user?.id;
   if (!userId) throw new Error("Failed to create the account.");
-  return { userId, setupLink: setupUrl(await siteOrigin(), userId) };
+  return { userId, setupLink: setupUrl(await siteOrigin(), userId), again: !!existing };
 }
 
 /** Creates the account and emails the invitation with its set-up button. */
@@ -49,8 +70,8 @@ export async function createInvite(opts: {
   roleLabel: string;
   /** Who's inviting them, for the copy of the email (lib/email-record). */
   sentBy?: string | null;
-}): Promise<SendResult & { userId?: string }> {
-  const { userId, setupLink } = await createAccount(opts);
+}): Promise<SendResult & { userId?: string; again: boolean }> {
+  const { userId, setupLink, again } = await createAccount(opts);
   const result = await sendInviteEmail({
     to: opts.email,
     inviteUrl: setupLink,
@@ -60,7 +81,7 @@ export async function createInvite(opts: {
     userId,
     sentBy: opts.sentBy ?? null,
   });
-  return { ...result, userId };
+  return { ...result, userId, again };
 }
 
 /**
