@@ -11,7 +11,7 @@ const PAGES: { role: "testManager" | "testStaff" | "platformAdmin" | null; paths
   { role: null, paths: ["/", "/training", "/training/pricing", "/contact", "/login", "/forgot-password", "/verify"] },
   { role: "testManager", paths: ["/org", "/org/learners", "/org/clients", "/org/courses", "/org/courses/admin", "/org/due/supervisions", "/org/audits", "/org/complaints", "/org/policies", "/org/forms", "/org/reports", "/org/billing", "/org/hr/holidays", "/org/learners/admin"] },
   { role: "testStaff", paths: ["/learn", "/learn/modules", "/learn/certificates", "/learn/policies", "/learn/profile"] },
-  { role: "platformAdmin", paths: ["/platform", "/platform/organisations", "/platform/courses", "/platform/tiers"] },
+  { role: "platformAdmin", paths: ["/platform", "/platform/organisations", "/platform/groups", "/platform/courses", "/platform/tiers"] },
 ];
 
 for (const { role, paths } of PAGES) {

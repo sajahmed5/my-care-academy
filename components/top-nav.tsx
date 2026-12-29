@@ -197,6 +197,9 @@ const ORG_MENU: MenuItem[] = [
   },
 ];
 
+/** After Today, for someone who can see a company group (GROUPS.md). */
+const GROUP_ITEM: MenuItem = { label: "Group", href: "/org/group" };
+
 const MENUS: Record<string, MenuItem[]> = {
   // Ten plain links overran the bar on anything under 1,300px (Saj, 1 Nov
   // 2026); grouped as the console's are, with the pages in the row under.
@@ -206,6 +209,7 @@ const MENUS: Record<string, MenuItem[]> = {
       label: "Companies",
       children: [
         { href: "/platform/organisations", label: "Organisations" },
+        { href: "/platform/groups", label: "Groups" },
         { href: "/platform/tiers", label: "Packages" },
         { href: "/platform/billing", label: "Billing" },
       ],
@@ -489,6 +493,7 @@ export function TopNav({
   stars,
   due,
   hidden = [],
+  group = false,
   trial,
   notifications = 0,
   help,
@@ -511,6 +516,8 @@ export function TopNav({
   due?: { total: number; byPath: Record<string, number> };
   /** Who can see what: the area keys an office worker can't open (lib/office-access.ts). */
   hidden?: string[];
+  /** They can see their company's group (GROUPS.md), so the menu has it. */
+  group?: boolean;
   /** The free trial, while it runs: "Trial · 12 days left", linking to the packages for a manager. */
   trial?: { label: string; href: string | null } | null;
   /** Unread notifications about their own training. */
@@ -526,7 +533,7 @@ export function TopNav({
   const menu = learnView
     ? [...withoutGated(MENUS.learner, enabled), { label: "Console", href: "/org" }]
     : role
-      ? (MENUS[role] ?? [])
+      ? (MENUS[role] ?? []).flatMap((item) => (group && item.href === "/org" ? [item, GROUP_ITEM] : [item]))
       : [];
   // Who can see what: an office worker's menu leaves out the areas a
   // manager switched off, and so do the search, the quick-create list, the
