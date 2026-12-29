@@ -17,6 +17,7 @@ import { isConsoleRole, isStaffRole, memberStatus, roleLabel, type UserContext }
 import { enabledMap } from "@/lib/entitlements";
 import type { FeatureKey } from "@/lib/features";
 import { loadDueBadge } from "@/lib/due-badge";
+import { groupFor } from "@/lib/company-groups-server";
 import { hiddenAreasFor } from "@/lib/office-access-server";
 import { daysLeftLabel, trialState } from "@/lib/trial";
 import { CoachMark } from "@/components/walkthrough/coach-mark";
@@ -118,7 +119,7 @@ export async function DashboardShell({
   const learnerView = learn || context.role === "learner";
   const console_ = isConsoleRole(context.role);
   const addOns = await orgAddOns(context);
-  const [badges, starTotal, , branding, member, due] = await Promise.all([
+  const [badges, starTotal, , branding, member, due, group] = await Promise.all([
     learnerBadges(context, learnerView || console_),
     learnerStarTotal(context, learnerView),
     touchLastSeen(context),
@@ -128,6 +129,9 @@ export async function DashboardShell({
     context.role === "platform_admin" ? null : memberStatus(context.userId, context.organisationId),
     // The number on Due: cached per company, see lib/due-badge.ts.
     console_ && !learn ? loadDueBadge(context.organisationId, addOns) : null,
+    // The Group item, for the few who can see one. The menu must not take the
+    // page down with it, so a failed read leaves it out.
+    console_ && !learn ? groupFor(context.userId).catch(() => null) : null,
   ]);
   // A manager or office worker has training too; the search and stars show
   // while they're on it.
@@ -172,6 +176,7 @@ export async function DashboardShell({
         brandName={branding?.name}
         due={due ?? undefined}
         hidden={hidden}
+        group={!!group}
         trial={trialPill}
         notifications={badges["/learn/notifications"] ?? 0}
         help={help || undefined}

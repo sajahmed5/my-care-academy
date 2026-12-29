@@ -572,6 +572,11 @@ export const ROUTES: RouteRule[] = [
     feature: null
   },
   {
+    path: "/platform/groups",
+    who: "platform",
+    feature: null
+  },
+  {
     path: "/platform/organisations",
     who: "platform",
     feature: null
