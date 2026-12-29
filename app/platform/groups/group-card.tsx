@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
@@ -111,6 +111,7 @@ export function GroupCard({ group, companies, freeCompanies, viewers, otherPeopl
           <CardTitle>{group.name}</CardTitle>
         )}
         <div className="flex gap-2">
+          {companies.length > 1 && <Link href={`/platform/groups/${group.id}/move`} className={buttonVariants({ size: "sm", variant: "outline" })}>Move carers</Link>}
           {!renaming && <Button size="sm" variant="ghost" onClick={() => setRenaming(true)}>Rename</Button>}
           <Button
             size="sm"

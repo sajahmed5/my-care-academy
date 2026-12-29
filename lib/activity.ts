@@ -199,6 +199,8 @@ const PLAIN: Record<string, string> = {
   "organisation.trial_converted": "The free trial became a paid subscription",
   "organisation.removed": "The company was removed",
   "organisation.feature_override": "A feature was switched on or off for the company",
+  "user.moved_in": "Moved a carer in from another company",
+  "user.moved_out": "Moved a carer to another company",
   "company_group.created": "Set up a company group",
   "company_group.updated": "Changed a company group",
   "company_group.deleted": "Deleted a company group",
@@ -256,6 +258,10 @@ export function describe(row: AuditRow, subject: string | null): string | null {
     // Accounts and access
     case "user.invited":
       return `Invited ${str(d.email) ?? who}${str(d.role) === "org_admin" ? " as a manager" : str(d.role) === "org_office" ? " as an office worker" : ""}`;
+    case "user.moved_in":
+      return `Moved ${str(d.name) ?? who} in from ${str(d.from) ?? "another company"}`;
+    case "user.moved_out":
+      return `Moved ${str(d.name) ?? who} to ${str(d.to) ?? "another company"}`;
     case "user.invitation_resent":
       return `Sent ${who} their invitation again`;
     case "user.password_reset_sent":
