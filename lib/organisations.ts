@@ -24,6 +24,11 @@ export function tierLabel(value: string): string {
   return PACKAGE_TIERS.find((t) => t.value === value)?.label ?? value;
 }
 
+/** What a company on a trial of this package has, mid-sentence. */
+export function trialContents(tier: string): string {
+  return tier === "core" ? "all our online training" : `everything in ${tierLabel(tier)}`;
+}
+
 /**
  * What each package includes, shown on the org Account page and the public
  * pricing page, from Saj's package sheet (29 Oct 2026, PACKAGES.md).

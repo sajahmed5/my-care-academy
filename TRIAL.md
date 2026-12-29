@@ -7,11 +7,13 @@ end of Monday 9 November.
 
 ## The trial
 
-- **30 days of Enterprise** (7 days until 5 Nov 2026; `TRIAL_DAYS` in
-  `lib/trial.ts`). A trial company is on the Enterprise package (`full`), so
-  every feature and add-on is on. Nothing new in entitlements.
+- **30 days of Training only** (`TRIAL_DAYS` and `TRIAL_TIER` in
+  `lib/trial.ts`): online training and nothing else, since 29 Dec 2026
+  (Ammara). Until then a trial was Enterprise, with every add-on on. A trial
+  already running keeps the package it started with. What it includes is
+  whatever Training only (`core`) has ticked on the Packages screen.
 - **`organisations.trial_ends_at`** — empty means not on a trial. Set from
-  the platform's organisation page: **Start 30-day trial** (Enterprise, ends
+  the platform's organisation page: **Start 30-day trial** (Training only, ends
   at the end of the 30th day, UK time), **Extend 7 days**, and **Convert**
   (the package they chose, date cleared). The organisations list shows
   "Trial · 3 days left".
@@ -40,7 +42,7 @@ annual switch was, and every closing band). Nobody at our end sets it up.
   kind of service, size band, and a tick. Any email address; small providers
   run on Gmail.
 - **What it makes:** the same company and the same welcome email as the
-  platform's invite form — Enterprise, `trial_ends_at` the end of day 30
+  platform's invite form — Training only, `trial_ends_at` the end of day 30
   from today, the person as its manager, the trial welcome with the set-up
   button (`lib/company-people.ts`, `sentBy` null). Nothing works until that
   button is pressed, so the address is proven. The company is empty; the
@@ -64,6 +66,9 @@ annual switch was, and every closing band). Nobody at our end sets it up.
   the contact form.
 
 ## What a trial can't do
+
+A trial on Training only has none of these anyway; the rules matter for a
+trial moved to a bigger package from its Settings.
 
 - **Face-to-face booking** — off. They see the page and the sessions, with
   "Booking opens once you choose a package"; nothing can be booked.

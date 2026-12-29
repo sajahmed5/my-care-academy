@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Check } from "lucide-react";
 import { Pill } from "@/components/pill";
 import { TRIAL_DAYS, daysLeftLabel } from "@/lib/trial";
+import { tourSummary } from "@/lib/walkthrough";
 
 /**
  * The welcome card over the dimmed Today page, the first time a manager or
@@ -12,7 +13,8 @@ import { TRIAL_DAYS, daysLeftLabel } from "@/lib/trial";
 export function Welcome({
   firstName,
   orgName,
-  packageName,
+  trying,
+  enabled,
   daysLeft,
   endsOn,
   onTour,
@@ -20,8 +22,10 @@ export function Welcome({
 }: {
   firstName: string | null;
   orgName: string | null;
-  /** The package they're trying, "Enterprise" unless we changed it. */
-  packageName: string;
+  /** What they're trying: "all our online training", or "everything in Enterprise" on an older trial. */
+  trying: string;
+  /** The package's features, so the tour's stops are the ones they'll see. */
+  enabled: Record<string, boolean>;
   daysLeft: number;
   /** "Friday" or "Monday 9 November": the day the trial ends. */
   endsOn: string;
@@ -57,11 +61,11 @@ export function Welcome({
           Welcome to My Care Academy{firstName ? `, ${firstName}` : ""}
         </h1>
         <p className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-          You have everything in {packageName} for {TRIAL_DAYS} days. Take a two-minute tour of where things are, then work through a short list of things to try, so by {endsOn} you&apos;ll know whether it fits
+          You have {trying} for {TRIAL_DAYS} days. Take a two-minute tour of where things are, then work through a short list of things to try, so by {endsOn} you&apos;ll know whether it fits
           {orgName ? ` ${orgName}` : " your service"}.
         </p>
         <ul className="mt-4 grid gap-2.5 text-[15px]">
-          {["Seven quick stops: Today, Due, People, Training, Compliance, + New and Search, and you", "Then a Getting started list that ticks itself off as you go"].map((line) => (
+          {[tourSummary(enabled), "Then a Getting started list that ticks itself off as you go"].map((line) => (
             <li key={line} className="flex items-center gap-2.5">
               <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                 <Check className="size-3" strokeWidth={3.5} />

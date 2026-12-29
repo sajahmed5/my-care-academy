@@ -20,7 +20,7 @@ export function Walkthrough({
   enabled,
   firstName,
   orgName,
-  packageName,
+  trying,
   daysLeft,
   endsOn,
 }: {
@@ -29,7 +29,7 @@ export function Walkthrough({
   enabled: Record<string, boolean>;
   firstName: string | null;
   orgName: string | null;
-  packageName: string;
+  trying: string;
   daysLeft: number;
   endsOn: string;
 }) {
@@ -73,7 +73,7 @@ export function Walkthrough({
   );
 
   if (stage === "welcome") {
-    return <Welcome firstName={firstName} orgName={orgName} packageName={packageName} daysLeft={daysLeft} endsOn={endsOn} onTour={() => setStage("tour")} onSkip={() => finish("welcome-skipped")} />;
+    return <Welcome firstName={firstName} orgName={orgName} trying={trying} enabled={enabled} daysLeft={daysLeft} endsOn={endsOn} onTour={() => setStage("tour")} onSkip={() => finish("welcome-skipped")} />;
   }
   if (stage === "tour") return <Tour enabled={enabled} onClose={finish} />;
   return null;

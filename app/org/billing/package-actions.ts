@@ -38,7 +38,7 @@ export async function requestPackageChangeAction(
     supabase.from("users").select("full_name, email").eq("id", context.userId).maybeSingle(),
   ]);
   const from = (org?.package_tier ?? "core") as PackageTier;
-  // A trial is on Enterprise, and asking to keep it is the request we want.
+  // A trial is on a package already, and asking to keep it is the request we want.
   const trial = trialState(org?.trial_ends_at as string | null);
   if (from === to && trial.kind === "none") return { ok: false, error: `You're already on ${tierLabel(to)}.` };
   // Asked already: say so rather than sending the team a second email.

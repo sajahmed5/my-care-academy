@@ -6,6 +6,7 @@ import {
   PACKAGE_TIERS,
   TIER_DETAILS,
   tierLabel,
+  trialContents,
   type PackageTier,
 } from "@/lib/organisations";
 import { FLAT_PRICE_GBP, gbp, growthIsCheaper, priceLabel, trainingOnlyPrice } from "@/lib/pricing";
@@ -157,7 +158,7 @@ export default async function AccountPage({
             </div>
             <p className="mt-1 text-sm opacity-90">
               {trial.kind === "active"
-                ? `Everything in ${tierLabel(tier)} until the end of ${fmtDate(trial.endsAt.toISOString())}. Choose a package below to carry on.`
+                ? `You have ${trialContents(tier)} until the end of ${fmtDate(trial.endsAt.toISOString())}. Choose a package below to carry on.`
                 : details.tagline}
             </p>
           </div>

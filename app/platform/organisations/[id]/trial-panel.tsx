@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PACKAGE_TIERS, tierLabel } from "@/lib/organisations";
 import { formatDate } from "@/lib/dates";
-import { TRIAL_DAYS, TRIAL_EXTEND_DAYS, daysLeftLabel, trialState, ukDateKey } from "@/lib/trial";
+import { TRIAL_DAYS, TRIAL_EXTEND_DAYS, TRIAL_TIER, daysLeftLabel, trialState, ukDateKey } from "@/lib/trial";
 import type { SaveState } from "@/app/platform/actions";
 import { convertTrialAction, extendTrialAction, startTrialAction } from "./trial-actions";
 
@@ -22,7 +22,7 @@ export function TrialPanel({
 }: {
   orgId: string;
   trialEndsAt: string | null;
-  /** What they're on now: a trial starts on Enterprise, but Settings can change it. */
+  /** What they're on now: a trial starts on Training only, but Settings can change it. */
   packageTier: string;
 }) {
   const [startState, start, starting] = useActionState<SaveState, FormData>(startTrialAction, {});
@@ -35,10 +35,15 @@ export function TrialPanel({
       <form action={start} className="space-y-3">
         <input type="hidden" name="orgId" value={orgId} />
         <p className="text-sm text-muted-foreground">
-          Gives them everything in Enterprise for {TRIAL_DAYS} days, ending at 11:59pm on the last day. Face-to-face booking,
-          bespoke report building and AI are held back. When it ends the whole company pauses, and their records are
-          kept for 30 days.
+          Puts them on {tierLabel(TRIAL_TIER)}, online training and nothing else, for {TRIAL_DAYS} days, ending at 11:59pm on
+          the last day. When it ends the whole company pauses, and their records are kept for 30 days.
         </p>
+        {packageTier !== TRIAL_TIER && (
+          <p className="text-sm text-amber-800">
+            They&apos;re on {tierLabel(packageTier)} now. Starting a trial moves them to {tierLabel(TRIAL_TIER)}: anything outside it
+            is locked but kept.
+          </p>
+        )}
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1">
             <Label htmlFor="trial-start">Starting</Label>

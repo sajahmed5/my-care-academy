@@ -9,13 +9,13 @@ import { TrialSignupForm } from "./signup-form";
 
 export const metadata: Metadata = {
   title: `Try My Care Academy free for ${TRIAL_DAYS} days | My Care Academy`,
-  description: `Start a ${TRIAL_DAYS}-day free trial of My Care Academy for your care service: everything in Enterprise, unlimited carers, no card needed. Set up in two minutes.`,
+  description: `Start a ${TRIAL_DAYS}-day free trial of My Care Academy for your care service: the full online training library for your whole team, no card needed. Set up in two minutes.`,
   alternates: { canonical: "/free-trial" },
 };
 
 /**
  * Where "Try it free for 30 days" lands (TRIAL.md, 6 Nov 2026): a care
- * company signs itself up and is on the same 30-day Enterprise trial the
+ * company signs itself up and is on the same 30-day Training only trial the
  * platform's invite form makes, with nobody at our end involved. Once
  * signed up they can book a 30-minute demo with us from the success screen
  * (lib/demo-booking.ts), which is where the header's Book a demo went.
@@ -34,7 +34,7 @@ export default function FreeTrialPage() {
             Try it free for {TRIAL_DAYS} days
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-balance text-lg text-white/85 sm:text-xl">
-            Everything in Enterprise for your whole team, from today. Fill in the form, press the button in your
+            All our online training for your whole team, from today. Fill in the form, press the button in your
             welcome email, and you&apos;re in.
           </p>
         </div>
@@ -58,16 +58,15 @@ export default function FreeTrialPage() {
                 <Sparkles className="size-5 text-[#3a9fc4]" /> What you get
               </h3>
               <ul className="mt-4 space-y-3">
-                <CheckItem title="Everything in Enterprise">
-                  Every package&apos;s features, unlimited carers and admins, for {TRIAL_DAYS} days. Then pay per carer
-                  for training alone, or pick a package.
+                <CheckItem title="The full online course library">
+                  Every CQC-aligned course and induction programme, for as many carers and admins as you like, for{" "}
+                  {TRIAL_DAYS} days.
                 </CheckItem>
-                <CheckItem title="Training, HR, audits and governance">
-                  The full course library, the HR pack, supervisions and spot checks, complaints and safeguarding,
-                  service audits, forms and policies.
+                <CheckItem title="Certificates anyone can check">
+                  Each carer gets a certificate when they pass, with its expiry date tracked for you.
                 </CheckItem>
-                <CheckItem title="Your own branding">
-                  Your logo and colour on every page, email and certificate.
+                <CheckItem title="See who's up to date">
+                  Assign courses with a due date, let the reminders do the chasing, and export your training matrix.
                 </CheckItem>
               </ul>
             </div>
@@ -78,7 +77,7 @@ export default function FreeTrialPage() {
               </h3>
               <p className="mt-3 text-sm text-[#2b1d0e]/75">
                 Your trial ends at the end of day {TRIAL_DAYS} and your company pauses. Everything you set up is kept
-                for {TRIAL_KEEP_DAYS} days, so choose a package in that time and carry on where you left off. Nothing is
+                for {TRIAL_KEEP_DAYS} days, so choose how to carry on in that time and carry on where you left off. Nothing is
                 charged unless you do.
               </p>
               <Link href="/training/pricing" className="mt-3 inline-block text-sm font-semibold text-[#9a6414] underline underline-offset-2">
@@ -98,11 +97,12 @@ export default function FreeTrialPage() {
 
             <div className="rounded-3xl bg-white p-6 ring-1 ring-[#134f63]/10 sm:p-7">
               <h3 className="font-display flex items-center gap-2 text-lg font-semibold text-[#0f2f3c]">
-                <ShieldCheck className="size-5 text-[#059669]" /> Held back during the trial
+                <ShieldCheck className="size-5 text-[#059669]" /> Need more than training?
               </h3>
               <p className="mt-3 text-sm text-[#0f2f3c]/70">
-                Booking face-to-face training, building bespoke reports and the AI assistant wait until you choose a
-                package. You can see them all.
+                The trial is for online training only. HR, supervisions and spot checks, audits, complaints, forms,
+                policies and face-to-face training come with our larger packages. Ask us on a demo if you&apos;d like
+                to see them.
               </p>
             </div>
           </div>

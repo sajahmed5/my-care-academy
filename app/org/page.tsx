@@ -12,7 +12,7 @@ import { loadServiceDue } from "@/lib/service-audits-due";
 import { dueCounts } from "@/lib/service-audits";
 import { runHref } from "@/lib/client-qa";
 import { formatDate, UK_TIME_ZONE } from "@/lib/dates";
-import { trialState } from "@/lib/trial";
+import { TRIAL_TIER, trialState } from "@/lib/trial";
 import { FLAT_PRICE_GBP, gbp, growthIsCheaper, trainingOnlyPrice } from "@/lib/pricing";
 import { countCarers } from "@/lib/carers";
 import { GrowthNudge } from "@/components/growth-nudge";
@@ -23,7 +23,7 @@ import { Walkthrough } from "@/components/walkthrough/walkthrough";
 import { codeOf, complianceChecks, readiness, rowFromLine, sortRows, type AttentionRow } from "@/lib/today";
 import { AttentionList, FigureCard, OwnTraining, ReadinessCard, SetupChecklist, TeamTraining, type SetupStep } from "./today/cards";
 import { isOverdue } from "@/lib/engine-logic";
-import { tierLabel } from "@/lib/organisations";
+import { trialContents } from "@/lib/organisations";
 import { WhosOffWeek } from "./today/whos-off-week";
 
 const NAME_CAP = 4;
@@ -301,7 +301,7 @@ export default async function OrgDashboard() {
       enabled={enabled}
       firstName={firstName}
       orgName={organisation?.name ?? null}
-      packageName={tierLabel((organisation?.package_tier as string | undefined) ?? "full")}
+      trying={trialContents((organisation?.package_tier as string | undefined) ?? TRIAL_TIER)}
       daysLeft={trial.daysLeft}
       endsOn={formatDate(trial.endsAt.toISOString(), { weekday: "long", day: "numeric", month: "long" })}
     />

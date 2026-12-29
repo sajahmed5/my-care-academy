@@ -14,7 +14,7 @@ import {
   parseStaffAllowance,
 } from "@/lib/organisations";
 import { FEATURES } from "@/lib/features";
-import { trialEndFrom, ukDateKey } from "@/lib/trial";
+import { TRIAL_TIER, trialEndFrom, ukDateKey } from "@/lib/trial";
 import {
   overrideChanges,
   type OverrideChoice,
@@ -55,7 +55,7 @@ export async function inviteOrganisationAction(
   const packageTier = String(formData.get("packageTier") ?? "");
   const serviceType = String(formData.get("serviceType") ?? "");
   const { allowance, error: allowanceError } = parseStaffAllowance(formData.get("staffAllowance"));
-  // A free trial is Enterprise for TRIAL_DAYS from the day given, as the org
+  // A free trial is Training only for TRIAL_DAYS from the day given, as the org
   // page's Start trial does (TRIAL.md); the package is chosen at convert.
   const trial = formData.get("trial") === "on";
   const trialStart = String(formData.get("trialStart") ?? "") || ukDateKey(new Date());
@@ -70,7 +70,7 @@ export async function inviteOrganisationAction(
   } else if (!PACKAGE_TIERS.some((t) => t.value === packageTier)) {
     return { ok: false, error: "Choose a package." };
   }
-  const tier = trial ? "full" : packageTier;
+  const tier = trial ? TRIAL_TIER : packageTier;
   const trialEndsAt = trial ? trialEndFrom(trialStart).toISOString() : null;
   if (serviceType && !SERVICE_TYPES.some((t) => t.value === serviceType)) {
     return { ok: false, error: "Invalid service type." };

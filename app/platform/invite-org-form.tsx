@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PersonOutcomeView } from "@/components/person-outcome";
-import { PACKAGE_TIERS, SERVICE_TYPES, MAX_STAFF_ALLOWANCE } from "@/lib/organisations";
-import { TRIAL_DAYS, ukDateKey } from "@/lib/trial";
+import { PACKAGE_TIERS, SERVICE_TYPES, MAX_STAFF_ALLOWANCE, tierLabel } from "@/lib/organisations";
+import { TRIAL_DAYS, TRIAL_TIER, ukDateKey } from "@/lib/trial";
 import { inviteOrganisationAction, type SetUpState } from "./actions";
 
 const initial: SetUpState = {};
@@ -49,10 +49,10 @@ export function InviteOrgForm() {
         <div className="space-y-2">
           <Label htmlFor="packageTier">Package</Label>
           {/* No default: the package is what they pay for, so it's picked, not assumed.
-              A trial is Enterprise until they convert, so there's nothing to pick. */}
+              A trial is Training only until they convert, so there's nothing to pick. */}
           {trial ? (
             <select id="packageTier" disabled value="trial" className={selectClass}>
-              <option value="trial">Enterprise (free trial)</option>
+              <option value="trial">{tierLabel(TRIAL_TIER)} (free trial)</option>
             </select>
           ) : (
             <select id="packageTier" name="packageTier" defaultValue="" required className={selectClass}>
@@ -104,9 +104,8 @@ export function InviteOrgForm() {
           <span>
             <span className="font-medium">Start on a {TRIAL_DAYS}-day free trial</span>
             <span className="block text-muted-foreground">
-              Everything in Enterprise for {TRIAL_DAYS} days, ending at 11:59pm on the last day. Face-to-face booking, bespoke
-              report building and AI are held back. When it ends the whole company pauses, and their records are kept
-              for 30 days. Everyone below gets the trial welcome email.
+              Online training only for {TRIAL_DAYS} days, ending at 11:59pm on the last day. When it ends the whole
+              company pauses, and their records are kept for 30 days. Everyone below gets the trial welcome email.
             </span>
           </span>
         </label>

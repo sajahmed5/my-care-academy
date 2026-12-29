@@ -99,7 +99,7 @@ export default function TrainingPricingPage() {
           <PillLink href="/free-trial">
             Try it free for 30 days <Arrow />
           </PillLink>
-          <p className="text-sm text-[#0f2f3c]/70">Everything in Enterprise, no card needed. Choose how you pay when you&apos;re ready.</p>
+          <p className="text-sm text-[#0f2f3c]/70">All our online training, no card needed. Choose how you pay when you&apos;re ready.</p>
         </div>
         <TrainingOnly features={TIER_DETAILS.core.features} />
       </Section>

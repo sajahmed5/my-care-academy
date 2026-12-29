@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  TRIAL_TIER,
   daysLeftLabel,
   endOfUkDay,
   extendedTrialEnd,
@@ -15,6 +16,12 @@ import {
  * time, whatever time of year. One starting Monday 2 November 2026 (GMT) ends
  * at the end of Wednesday 2 December.
  */
+describe("what a trial includes", () => {
+  it("is Training only", () => {
+    expect(TRIAL_TIER).toBe("core");
+  });
+});
+
 describe("trial dates", () => {
   it("ends at the end of the day 30 days after it starts, in GMT", () => {
     expect(trialEndFrom("2026-11-02").toISOString()).toBe("2026-12-02T23:59:59.999Z");

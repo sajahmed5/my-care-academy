@@ -24,6 +24,7 @@ describe("the trial welcome email", () => {
     expect(html).toContain('href="https://www.mycareacademy.co.uk/auth/setup?t=abc"');
     expect(html).toContain("Set your password and start");
     expect(html).toContain("keeps working for 14 days");
+    expect(html).toContain("all of My Care Academy's online training until");
     expect(html).toContain("Three things to try first");
     expect(html).not.toMatch(/password:/i);
   });

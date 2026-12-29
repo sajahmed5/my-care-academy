@@ -56,7 +56,7 @@ export function trialWelcomeEmail(w: TrialWelcome): { subject: string; html: str
     : `Welcome, ${first}: your free trial starts ${esc(starts)}`;
   const html = emailLayout({
     heading,
-    body: `<p>${org} has everything My Care Academy does until the end of <strong>${ends}</strong>. Nothing to pay, and no card needed.</p>
+    body: `<p>${org} has all of My Care Academy's online training until the end of <strong>${ends}</strong>. Nothing to pay, and no card needed.</p>
       <p>You're set up as ${esc(article(w.roleLabel))}.${others(w.others, joining)}</p>
       <p>You sign in with <strong>${esc(w.email)}</strong>. Press the button to choose your password.</p>
       ${emailButton(w.setupLink, "Set your password and start")}

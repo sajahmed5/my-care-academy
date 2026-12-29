@@ -62,7 +62,9 @@ describe("the sign-up email to us", () => {
     expect(html).toContain("https://www.mycareacademy.co.uk/platform/organisations/org-1");
     expect(html).toContain("end of Sunday 6 December");
     expect(html).toContain("19 Nov 2026, 14:05");
-    expect(html).toContain("Enterprise (free trial)");
+    expect(html).toContain("Training only (free trial)");
+    expect(html).toContain("30 days of Training only");
+    expect(html).not.toContain("Enterprise");
     expect(html).not.toContain("Phone");
     expect(html).toContain("welcome email has gone");
   });

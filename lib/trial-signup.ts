@@ -1,6 +1,6 @@
 /**
  * Self-serve free trials (TRIAL.md, 6 Nov 2026): a care company signs up on
- * the website and is on a 30-day Enterprise trial straight away, with nobody
+ * the website and is on a 30-day Training only trial straight away, with nobody
  * at our end setting it up. The Care Bureau was the last one set up by hand.
  *
  * Pure: the form's reading and the email to us, so both can be tested
@@ -9,6 +9,8 @@
  */
 
 import { esc } from "@/lib/email-layout";
+import { tierLabel } from "@/lib/organisations";
+import { TRIAL_DAYS, TRIAL_TIER } from "@/lib/trial";
 
 /** What the visitor typed, kept so a rejected form comes back filled in. */
 export interface TrialSignupValues {
@@ -87,7 +89,7 @@ export function trialSignupNotificationEmail(s: TrialSignup, origin: string): { 
     row("Email", s.email),
     s.phone ? row("Phone", s.phone) : "",
     row("Signed up", s.signedUpAt),
-    row("Package", "Enterprise (free trial)"),
+    row("Package", `${tierLabel(TRIAL_TIER)} (free trial)`),
     row("Trial ends", `end of ${s.endsOn}`),
   ]
     .filter(Boolean)
@@ -97,7 +99,7 @@ export function trialSignupNotificationEmail(s: TrialSignup, origin: string): { 
     : `<p style="margin:20px 0 0;color:#b42318;font-weight:600">Their welcome email could not be sent. Send them a set-up link from the company's page.</p>`;
   const html = `<div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;color:#17222c">
     <h2 style="margin:0 0 4px">${esc(s.orgName)} started a free trial</h2>
-    <p style="margin:0 0 20px;color:#4f6070">Signed up on the website, 30 days of Enterprise.</p>
+    <p style="margin:0 0 20px;color:#4f6070">Signed up on the website, ${TRIAL_DAYS} days of ${esc(tierLabel(TRIAL_TIER))}.</p>
     <table style="border-collapse:collapse;font-size:14px">${rows}</table>
     ${welcome}
     <p style="margin-top:24px"><a href="${esc(`${origin}/platform/organisations/${s.orgId}`)}" style="display:inline-block;background:#134f63;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Open ${esc(s.orgName)}</a></p>

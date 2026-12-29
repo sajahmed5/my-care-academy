@@ -12,6 +12,7 @@ import {
   stepLabel,
   stepsPresent,
   todayChecklist,
+  tourSummary,
   tourSteps,
   type TaskFacts,
 } from "../lib/walkthrough";
@@ -55,10 +56,22 @@ describe("the tour's steps", () => {
     expect(tourSteps("phone", ENTERPRISE).map((s) => s.key)).toEqual(["today", "menu", "new", "you"]);
   });
 
-  it("leaves Due out for a package without it, and the counter still adds up", () => {
+  it("leaves Due and Compliance out for Training only, and the counter still adds up", () => {
     const steps = tourSteps("wide", {});
-    expect(steps.map((s) => s.key)).toEqual(["today", "people", "training", "compliance", "new", "you"]);
-    expect(stepLabel(1, steps.length, steps[1].label)).toBe("Step 2 of 6 · People");
+    expect(steps.map((s) => s.key)).toEqual(["today", "people", "training", "new", "you"]);
+    expect(stepLabel(1, steps.length, steps[1].label)).toBe("Step 2 of 5 · People");
+  });
+
+  it("talks only about training on Training only, on either layout", () => {
+    for (const layout of ["wide", "phone"] as const) {
+      const words = tourSteps(layout, {}).map((s) => `${s.title} ${s.body}`).join(" ");
+      expect(words).not.toMatch(/supervision|audit|recruitment|absence|clients|compliance|Due carries/i);
+    }
+  });
+
+  it("names the stops on the welcome card", () => {
+    expect(tourSummary(ENTERPRISE)).toBe("Seven quick stops: Today, Due, People, Training, Compliance, + New and Search, and you");
+    expect(tourSummary({})).toBe("Five quick stops: Today, People, Training, + New and Search, and you");
   });
 
   it("drops a step none of whose targets is on the page", () => {

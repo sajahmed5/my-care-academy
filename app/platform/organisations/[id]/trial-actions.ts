@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logAudit } from "@/lib/audit";
 import { PACKAGE_TIERS } from "@/lib/organisations";
-import { extendedTrialEnd, trialEndFrom, ukDateKey } from "@/lib/trial";
+import { TRIAL_TIER, extendedTrialEnd, trialEndFrom, ukDateKey } from "@/lib/trial";
 import type { SaveState } from "@/app/platform/actions";
 
 /**
@@ -21,7 +21,7 @@ function done(orgId: string) {
 }
 
 /**
- * TRIAL_DAYS of Enterprise from the day given (today unless set ahead, so a
+ * TRIAL_DAYS of Training only from the day given (today unless set ahead, so a
  * company can be made ready before it starts), ending at the end of the last day.
  */
 export async function startTrialAction(_prev: SaveState, formData: FormData): Promise<SaveState> {
@@ -35,7 +35,7 @@ export async function startTrialAction(_prev: SaveState, formData: FormData): Pr
   const supabase = await createClient();
   const { error } = await supabase
     .from("organisations")
-    .update({ package_tier: "full", status: "active", trial_ends_at: endsAt.toISOString() })
+    .update({ package_tier: TRIAL_TIER, status: "active", trial_ends_at: endsAt.toISOString() })
     .eq("id", orgId);
   if (error) return { ok: false, error: error.message };
 

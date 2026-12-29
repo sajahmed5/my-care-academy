@@ -101,8 +101,9 @@ export default async function TrialEndedPage() {
   const used = [
     { value: staff, label: staff === 1 ? "member of staff" : "staff added" },
     { value: certificates, label: certificates === 1 ? "course completed" : "courses completed" },
-    { value: candidates, label: candidates === 1 ? "candidate in recruitment" : "candidates in recruitment" },
-    { value: supervisions + checks, label: "staff audits recorded" },
+    // Only for a trial from before 29 Dec 2026, when trials were Enterprise.
+    ...(candidates > 0 ? [{ value: candidates, label: candidates === 1 ? "candidate in recruitment" : "candidates in recruitment" }] : []),
+    ...(supervisions + checks > 0 ? [{ value: supervisions + checks, label: "staff audits recorded" }] : []),
   ];
 
   return (

@@ -55,6 +55,10 @@ export interface TourStep {
   menu: string | null;
   /** Left out when the company's package has not got it. */
   feature?: FeatureKey;
+  /** Left out when the company's package has got none of these. */
+  anyOf?: FeatureKey[];
+  /** The words for a company on Training only, whose menus are shorter. */
+  trainingOnly?: { title?: string; body: string };
 }
 
 const WIDE_STEPS: TourStep[] = [
@@ -63,6 +67,7 @@ const WIDE_STEPS: TourStep[] = [
     label: "Today",
     title: "Start here each morning",
     body: "Everything that's late or falling due, from every part of the service, with one button to deal with it. Red is overdue; amber is coming up. When this list is empty, you're inspection ready.",
+    trainingOnly: { body: "Training that's overdue or falling due, certificates about to expire, and anyone who hasn't signed in yet, with one button to deal with it. When this list is empty, your team's training is up to date." },
     targets: ["today-attention"],
     menu: null,
   },
@@ -80,6 +85,7 @@ const WIDE_STEPS: TourStep[] = [
     label: "People",
     title: "Everyone you employ or support",
     body: "Your staff, your clients, and the whole of HR: recruitment, absence and holidays, probation, cases and leavers. Click Staff to see everyone on one line, with their training, supervision and appraisal, and open anyone's file.",
+    trainingOnly: { title: "Everyone you employ", body: "Click Staff to see everyone on one line, with how their training is going, and open anyone's file. The training matrix, every person against every course, is here too." },
     targets: ["nav-People", "panel-People"],
     menu: "People",
   },
@@ -88,6 +94,7 @@ const WIDE_STEPS: TourStep[] = [
     label: "Training",
     title: "Courses, assigning and certificates",
     body: "The course library, Assign training to give courses to people with a due date, and every certificate with its expiry date. Training held in person lives here too.",
+    trainingOnly: { body: "The course library, Assign training to give courses to people with a due date, and every certificate with its expiry date." },
     targets: ["nav-Training", "panel-Training"],
     menu: "Training",
   },
@@ -98,12 +105,14 @@ const WIDE_STEPS: TourStep[] = [
     body: "What an inspector asks about: 1:1s, spot checks, service audits, feedback, and the register of incidents, complaints and safeguarding. The Governance report, at the foot, builds your CQC evidence pack in one click.",
     targets: ["nav-Compliance", "panel-Compliance"],
     menu: "Compliance",
+    anyOf: ["people.supervisions", "people.competency", "people.performance_plans", "quality.audits", "quality.feedback", "complaints.register"],
   },
   {
     key: "new",
     label: "+ New and Search",
     title: "Start anything from here",
     body: "+ New adds staff, assigns training, books a supervision or starts an audit from whatever page you're on. Search, or ⌘K, finds any page or any person by name.",
+    trainingOnly: { body: "+ New adds staff or assigns training from whatever page you're on. Search, or ⌘K, finds any page or any person by name." },
     targets: ["nav-search", "nav-new", "panel-new"],
     menu: "__new",
   },
@@ -124,6 +133,7 @@ const PHONE_STEPS: TourStep[] = [
     label: "Menu",
     title: "On a phone, everything is behind the menu",
     body: "Today, Due, People, Training, Compliance and Documents are all in here, with the same pages under each. Due carries a count of everything late across the company.",
+    trainingOnly: { body: "Today, People, Training and Documents are all in here, with the same pages under each." },
     targets: ["nav-menu"],
     menu: null,
   },
@@ -132,6 +142,7 @@ const PHONE_STEPS: TourStep[] = [
     label: "+ New and Search",
     title: "Start anything from here",
     body: "The quick buttons at the top of the menu add staff, assign training, book a supervision or start an audit. The magnifier finds any page or any person by name.",
+    trainingOnly: { body: "The quick buttons at the top of the menu add staff and assign training. The magnifier finds any page or any person by name." },
     targets: ["nav-search", "nav-menu"],
     menu: null,
   },
@@ -145,10 +156,23 @@ const PHONE_STEPS: TourStep[] = [
   },
 ];
 
-/** The steps for a layout, less any whose feature the company has not got. */
+/** The steps for a layout, less any whose feature the company has not got, in the words for its package. */
 export function tourSteps(layout: Layout, enabled: Partial<Record<string, boolean>>): TourStep[] {
   const steps = layout === "phone" ? PHONE_STEPS : WIDE_STEPS;
-  return steps.filter((s) => !s.feature || enabled[s.feature]);
+  // Supervisions start at Growth, the first package above Training only.
+  const trainingOnly = !enabled["people.supervisions"];
+  return steps
+    .filter((s) => (!s.feature || enabled[s.feature]) && (!s.anyOf || s.anyOf.some((f) => enabled[f])))
+    .map((s) => (trainingOnly && s.trainingOnly ? { ...s, ...s.trainingOnly } : s));
+}
+
+const NUMBER_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+
+/** The welcome card's line on the tour: "Five quick stops: Today, People, Training, + New and Search, and you". */
+export function tourSummary(enabled: Partial<Record<string, boolean>>): string {
+  const labels = tourSteps("wide", enabled).map((s) => (s.key === "you" ? "you" : s.label));
+  const count = NUMBER_WORDS[labels.length] ?? String(labels.length);
+  return `${count} quick stops: ${labels.slice(0, -1).join(", ")}, and ${labels[labels.length - 1]}`;
 }
 
 /**

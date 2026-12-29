@@ -1,6 +1,6 @@
 /**
  * Free trials (TRIAL.md, 30 Oct 2026; 30 days since 5 Nov 2026): 30 days of
- * Enterprise, ending at the end of the 30th day in UK time; then the whole
+ * Training only (Enterprise until 29 Dec 2026), ending at the end of the 30th day in UK time; then the whole
  * company pauses, and its records are kept for 30 days.
  *
  * Pure: no Supabase import, safe in client components. The date lives on
@@ -10,6 +10,11 @@
 import { UK_TIME_ZONE } from "@/lib/dates";
 
 export const TRIAL_DAYS = 30;
+/**
+ * The package a new trial is on: online training and nothing else (29 Dec
+ * 2026). A trial already running keeps the package it started with.
+ */
+export const TRIAL_TIER = "core";
 /** What Extend adds, on the platform's organisation page. */
 export const TRIAL_EXTEND_DAYS = 7;
 /** How long a lapsed trial's records are kept before they're removed. */

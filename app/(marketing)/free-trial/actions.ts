@@ -9,7 +9,7 @@ import { siteOrigin } from "@/lib/site-url";
 import { logAudit } from "@/lib/audit";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { addCompanyPerson, emailsInUse } from "@/lib/company-people";
-import { trialEndFrom, ukDateKey } from "@/lib/trial";
+import { TRIAL_TIER, trialEndFrom, ukDateKey } from "@/lib/trial";
 import { parseTrialSignup, trialSignupNotificationEmail } from "@/lib/trial-signup";
 import {
   demoBookedNotificationEmail,
@@ -37,7 +37,7 @@ const longDate = { weekday: "long", day: "numeric", month: "long" } as const;
 
 /**
  * A care company starts its own 30-day free trial from the website
- * (TRIAL.md): the company is made on Enterprise with today as day one, the
+ * (TRIAL.md): the company is made on Training only with today as day one, the
  * person who signed up is its manager, and they get the trial welcome email
  * with the set-up button — the same company and the same email the platform's
  * invite form makes, with nobody at our end involved. We're emailed so we
@@ -96,7 +96,7 @@ export async function startTrialAction(_prev: TrialSignupState, form: FormData):
     .from("organisations")
     .insert({
       name: values.orgName,
-      package_tier: "full",
+      package_tier: TRIAL_TIER,
       trial_ends_at: endsAt.toISOString(),
     })
     .select("id")
@@ -125,7 +125,7 @@ export async function startTrialAction(_prev: TrialSignupState, form: FormData):
     entity: "organisation",
     entityId: orgId,
     detail: {
-      package_tier: "full",
+      package_tier: TRIAL_TIER,
       trial_starts: todayKey,
       trial_ends_at: endsAt.toISOString(),
       manager: { email: values.email, emailed },

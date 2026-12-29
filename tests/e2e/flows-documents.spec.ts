@@ -750,7 +750,7 @@ test.describe("4b. Platform admin: a trial company set up for three people", () 
 
     const db = adminDb();
     const { data: org } = await db.from("organisations").select("id, package_tier, trial_ends_at, staff_allowance").eq("name", TRIAL_CO).single();
-    expect(org!.package_tier).toBe("full");
+    expect(org!.package_tier).toBe("core");
     expect(org!.staff_allowance).toBe(40);
     expect(org!.trial_ends_at).toBeTruthy();
     const { data: people } = await db.from("users").select("email, role").eq("organisation_id", org!.id).order("email");
