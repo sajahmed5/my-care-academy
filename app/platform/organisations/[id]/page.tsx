@@ -84,7 +84,7 @@ export default async function OrganisationDetailPage({
     supabase
       .from("organisations")
       .select(
-        "id, name, package_tier, status, service_type, size_band, custom_domain, custom_domain_status, custom_domain_dns_ok, trial_ends_at",
+        "id, name, package_tier, status, service_type, staff_allowance, custom_domain, custom_domain_status, custom_domain_dns_ok, trial_ends_at",
       )
       .eq("id", id)
       .single(),
@@ -113,7 +113,7 @@ export default async function OrganisationDetailPage({
         ]).then(([o, t]) => ({ overrides: o.data ?? [], ticks: t.data ?? [] }))
       : { overrides: [], ticks: [] },
     // The settings tab still shows how many learners there are, and the
-    // form checks the size band against current staff — counted, not loaded.
+    // form checks the staff allowance against current staff — counted, not loaded.
     showsLearners
       ? null
       : Promise.all([
@@ -376,7 +376,7 @@ export default async function OrganisationDetailPage({
                   package_tier: org.package_tier,
                   status: org.status,
                   service_type: org.service_type,
-                  size_band: org.size_band,
+                  staff_allowance: org.staff_allowance,
                   learners: currentTotal,
                   overrides: overrides.map((o) => ({
                     feature: o.feature_key as string,

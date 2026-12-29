@@ -1,6 +1,6 @@
 import { STAFF_ROLES } from "@/lib/roles";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { hasOutgrownBand } from "@/lib/organisations";
+import { staffOverAllowance } from "@/lib/organisations";
 import { fetchAll } from "@/lib/fetch-all";
 
 /** One organisation's platform-level engagement rollup. */
@@ -18,13 +18,13 @@ export interface OrgEngagementRow {
   lastActive: string | null;
   /** No learner active in the last 30 days (or never active). */
   dormant: boolean;
-  /** The size band recorded against it, or null if none has been set. */
-  sizeBand: string | null;
+  /** How many staff its price covers, or null if none has been set. */
+  staffAllowance: number | null;
   /**
-   * Current staff (leavers excluded) have grown past the recorded band — the
+   * Current staff (leavers excluded) have grown past the allowance — the
    * signal to look at its price. Nothing changes on its own.
    */
-  outgrownBand: boolean;
+  overAllowance: boolean;
   /** When its free trial ends, or null if it isn't on one (lib/trial.ts). */
   trialEndsAt: string | null;
   createdAt: string;
@@ -37,8 +37,8 @@ export interface PlatformEngagement {
     activeOrgs: number; // not dormant, not suspended
     dormantOrgs: number;
     suspendedOrgs: number;
-    /** Active organisations that have outgrown their recorded size band. */
-    outgrownOrgs: number;
+    /** Active organisations that have more staff than their allowance. */
+    overAllowanceOrgs: number;
     learners: number;
     completions: number;
     completionPct: number;
@@ -53,7 +53,7 @@ interface OrgRecord {
   name: string;
   package_tier: string | null;
   status: string | null;
-  size_band: string | null;
+  staff_allowance: number | null;
   trial_ends_at: string | null;
   created_at: string;
   learners: unknown;
@@ -94,10 +94,10 @@ export async function loadOrgEngagement(
     supabase
       .from("organisations")
       .select(
-        "id, name, package_tier, status, size_band, trial_ends_at, created_at, learners:users(count), staff:users(count), seen:users(last_seen_at), assigned:enrolments(count), overdue:enrolments(count), completed:certificates(count)",
+        "id, name, package_tier, status, staff_allowance, trial_ends_at, created_at, learners:users(count), staff:users(count), seen:users(last_seen_at), assigned:enrolments(count), overdue:enrolments(count), completed:certificates(count)",
       )
       .in("learners.role", STAFF_ROLES)
-      // Bands are measured against current staff, as on the organisation's own
+      // Allowances are measured against current staff, as on the organisation's own
       // page — a leaver kept for their training history is not a seat.
       .in("staff.role", STAFF_ROLES)
       .neq("staff.status", "deactivated")
@@ -115,7 +115,7 @@ export async function loadOrgEngagement(
   );
 
   const rows: OrgEngagementRow[] = orgs.map((o) => {
-    const sizeBand = (o.size_band as string | null) ?? null;
+    const staffAllowance = o.staff_allowance ?? null;
     const asg = embeddedCount(o.assigned);
     const cmp = embeddedCount(o.completed);
     const seen = (o.seen as { last_seen_at: string }[] | null)?.[0]?.last_seen_at;
@@ -132,8 +132,8 @@ export async function loadOrgEngagement(
       overdue: embeddedCount(o.overdue),
       lastActive: activeMs ? new Date(activeMs).toISOString() : null,
       dormant: !activeMs || activeMs < dormantCutoff,
-      sizeBand,
-      outgrownBand: hasOutgrownBand(sizeBand, embeddedCount(o.staff)),
+      staffAllowance,
+      overAllowance: staffOverAllowance(staffAllowance, embeddedCount(o.staff)) > 0,
       trialEndsAt: (o.trial_ends_at as string | null) ?? null,
       createdAt: o.created_at as string,
     };
@@ -148,7 +148,7 @@ export async function loadOrgEngagement(
       activeOrgs: rows.filter((r) => r.status !== "suspended" && !r.dormant).length,
       dormantOrgs: rows.filter((r) => r.status !== "suspended" && r.dormant).length,
       suspendedOrgs: rows.filter((r) => r.status === "suspended").length,
-      outgrownOrgs: rows.filter((r) => r.outgrownBand && r.status !== "suspended").length,
+      overAllowanceOrgs: rows.filter((r) => r.overAllowance && r.status !== "suspended").length,
       learners: rows.reduce((n, r) => n + r.learners, 0),
       completions: totalCompleted,
       completionPct:

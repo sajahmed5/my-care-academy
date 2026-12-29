@@ -200,7 +200,7 @@ function remember(prefix, login, orgId) {
 }
 
 async function org(name, extra = {}) {
-  return (await one("organisations", { name, service_type: "homecare", size_band: "10_to_25", ...extra })).id;
+  return (await one("organisations", { name, service_type: "homecare", staff_allowance: 25, ...extra })).id;
 }
 
 async function testCare(courses) {
@@ -452,7 +452,7 @@ async function emptyCare() {
   // A brand-new company on its free trial: five days left, nothing in it.
   const end = new Date(Date.now() + 5 * DAY);
   end.setUTCHours(23, 59, 59, 999);
-  const orgId = await org("QA Empty Care Ltd", { package_tier: "full", trial_ends_at: end.toISOString(), size_band: null, service_type: null });
+  const orgId = await org("QA Empty Care Ltd", { package_tier: "full", trial_ends_at: end.toISOString(), staff_allowance: null, service_type: null });
   env.QA_EMPTY_ORG_ID = orgId;
   const manager = await createLogin({ email: "qa-manager@qa-empty-care.example.com", role: "org_admin", organisationId: orgId, fullName: "Eve Emptymanager" });
   remember("QA_EMPTY_MANAGER", manager);

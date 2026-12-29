@@ -11,7 +11,7 @@ import {
   PACKAGE_TIERS,
   ORG_STATUSES,
   SERVICE_TYPES,
-  SIZE_BANDS,
+  parseStaffAllowance,
 } from "@/lib/organisations";
 import { FEATURES } from "@/lib/features";
 import { trialEndFrom, ukDateKey } from "@/lib/trial";
@@ -54,7 +54,7 @@ export async function inviteOrganisationAction(
   const orgName = String(formData.get("orgName") ?? "").trim();
   const packageTier = String(formData.get("packageTier") ?? "");
   const serviceType = String(formData.get("serviceType") ?? "");
-  const sizeBand = String(formData.get("sizeBand") ?? "");
+  const { allowance, error: allowanceError } = parseStaffAllowance(formData.get("staffAllowance"));
   // A free trial is Enterprise for TRIAL_DAYS from the day given, as the org
   // page's Start trial does (TRIAL.md); the package is chosen at convert.
   const trial = formData.get("trial") === "on";
@@ -75,9 +75,7 @@ export async function inviteOrganisationAction(
   if (serviceType && !SERVICE_TYPES.some((t) => t.value === serviceType)) {
     return { ok: false, error: "Invalid service type." };
   }
-  if (sizeBand && !SIZE_BANDS.some((b) => b.value === sizeBand)) {
-    return { ok: false, error: "Invalid size band." };
-  }
+  if (allowanceError) return { ok: false, error: allowanceError };
 
   const admin = createAdminClient();
   const taken = await emailsInUse(admin, people.map((p) => p.email));
@@ -92,7 +90,7 @@ export async function inviteOrganisationAction(
       package_tier: tier,
       trial_ends_at: trialEndsAt,
       service_type: serviceType || null,
-      size_band: sizeBand || null,
+      staff_allowance: allowance,
     })
     .select("id")
     .single();
@@ -129,7 +127,7 @@ export async function inviteOrganisationAction(
     detail: {
       package_tier: tier,
       service_type: serviceType || null,
-      size_band: sizeBand || null,
+      staff_allowance: allowance,
       people: outcomes.map((o) => ({ email: o.email, role: o.role, access: o.access, ok: o.ok })),
       ...(trial && { trial_starts: trialStart, trial_ends_at: trialEndsAt }),
     },
@@ -146,7 +144,7 @@ export interface SaveState {
 
 /**
  * Save an organisation's settings: name, package, status, what kind of service
- * it is, its size band, the agreed monthly amount, and any feature exceptions.
+ * it is, its staff allowance, the agreed monthly amount, and any feature exceptions.
  *
  * The old forms/recruitment/observations switches are gone. Each feature is now
  * "follow the package", "always on" or "always off", and only the last two
@@ -165,7 +163,7 @@ export async function updateOrganisationAction(
   const packageTier = String(formData.get("package_tier") ?? "");
   const status = String(formData.get("status") ?? "");
   const serviceType = String(formData.get("service_type") ?? "");
-  const sizeBand = String(formData.get("size_band") ?? "");
+  const { allowance, error: allowanceError } = parseStaffAllowance(formData.get("staff_allowance"));
 
   if (!id) return { ok: false, error: "Missing organisation id." };
   if (!name) return { ok: false, error: "Name is required." };
@@ -178,9 +176,7 @@ export async function updateOrganisationAction(
   if (serviceType && !SERVICE_TYPES.some((t) => t.value === serviceType)) {
     return { ok: false, error: "Invalid service type." };
   }
-  if (sizeBand && !SIZE_BANDS.some((b) => b.value === sizeBand)) {
-    return { ok: false, error: "Invalid size band." };
-  }
+  if (allowanceError) return { ok: false, error: allowanceError };
   // Core features are in every package and cannot be excepted.
   const desired: Record<string, OverrideChoice> = {};
   for (const feature of FEATURES) {
@@ -197,7 +193,7 @@ export async function updateOrganisationAction(
   const [{ data: before }, { data: overrides }] = await Promise.all([
     supabase
       .from("organisations")
-      .select("package_tier, status, size_band, service_type")
+      .select("package_tier, status, service_type")
       .eq("id", id)
       .single(),
     supabase
@@ -214,7 +210,7 @@ export async function updateOrganisationAction(
       package_tier: packageTier,
       status,
       service_type: serviceType || null,
-      size_band: sizeBand || null,
+      staff_allowance: allowance,
     })
     .eq("id", id);
   if (error) return { ok: false, error: error.message };
@@ -269,7 +265,7 @@ export async function updateOrganisationAction(
       package_tier: packageTier,
       status,
       service_type: serviceType || null,
-      size_band: sizeBand || null,
+      staff_allowance: allowance,
       ...(set.length && { exceptions_set: set }),
       ...(clear.length && { exceptions_cleared: clear }),
     },

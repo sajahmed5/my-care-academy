@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PersonOutcomeView } from "@/components/person-outcome";
-import { PACKAGE_TIERS, SERVICE_TYPES, SIZE_BANDS } from "@/lib/organisations";
+import { PACKAGE_TIERS, SERVICE_TYPES, MAX_STAFF_ALLOWANCE } from "@/lib/organisations";
 import { TRIAL_DAYS, ukDateKey } from "@/lib/trial";
 import { inviteOrganisationAction, type SetUpState } from "./actions";
 
@@ -79,15 +79,17 @@ export function InviteOrgForm() {
           </select>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="sizeBand">Size band</Label>
-          <select id="sizeBand" name="sizeBand" defaultValue="" className={selectClass}>
-            <option value="">Not set</option>
-            {SIZE_BANDS.map((b) => (
-              <option key={b.value} value={b.value}>
-                {b.label}
-              </option>
-            ))}
-          </select>
+          <Label htmlFor="staffAllowance">Staff allowance</Label>
+          <Input
+            id="staffAllowance"
+            name="staffAllowance"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={MAX_STAFF_ALLOWANCE}
+            step={1}
+            placeholder="Not set"
+          />
         </div>
       </div>
       <div className="space-y-3 rounded-lg border p-3">

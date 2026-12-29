@@ -717,6 +717,7 @@ test.describe("4b. Platform admin: a trial company set up for three people", () 
     await page.goto("/platform/organisations");
     await page.getByRole("button", { name: "Invite organisation" }).click();
     await page.locator("#orgName").fill(TRIAL_CO);
+    await page.getByLabel("Staff allowance").fill("40");
     await page.getByLabel("Start on a 30-day free trial").check();
 
     // A clash with an existing account is refused before anything is made.
@@ -748,8 +749,9 @@ test.describe("4b. Platform admin: a trial company set up for three people", () 
     await context.close();
 
     const db = adminDb();
-    const { data: org } = await db.from("organisations").select("id, package_tier, trial_ends_at").eq("name", TRIAL_CO).single();
+    const { data: org } = await db.from("organisations").select("id, package_tier, trial_ends_at, staff_allowance").eq("name", TRIAL_CO).single();
     expect(org!.package_tier).toBe("full");
+    expect(org!.staff_allowance).toBe(40);
     expect(org!.trial_ends_at).toBeTruthy();
     const { data: people } = await db.from("users").select("email, role").eq("organisation_id", org!.id).order("email");
     expect(people).toEqual([
@@ -790,6 +792,57 @@ test("4c. Platform admin: a trial moved to Training only says so, and converts t
     await expect(page.locator("#trial-convert")).toHaveValue("core_forms");
   } finally {
     await context.close();
+    await db.from("organisations").delete().eq("id", org!.id);
+  }
+});
+
+test("4d. Platform admin: the staff allowance is a number, and going over it is marked, not blocked (issue report 105)", async ({ browser }) => {
+  const db = adminDb();
+  const name = `QA Allowance ${Date.now()}`;
+  const { data: org, error } = await db.from("organisations").insert({ name, package_tier: "core" }).select("id").single();
+  expect(error).toBeNull();
+  const people: string[] = [];
+  const { context, page } = await pageAs(browser, "platformAdmin");
+  const saved = async () => (await db.from("organisations").select("staff_allowance").eq("id", org!.id).single()).data!.staff_allowance;
+  try {
+    for (const n of [1, 2]) {
+      const { data, error: made } = await db.auth.admin.createUser({
+        email: `qa-allowance-${n}-${Date.now()}@example.com`,
+        email_confirm: true,
+        app_metadata: { role: "learner", organisation_id: org!.id },
+      });
+      expect(made).toBeNull();
+      people.push(data.user!.id);
+      await db.from("users").upsert({ id: data.user!.id, email: data.user!.email, role: "learner", organisation_id: org!.id, status: "active" });
+    }
+    await page.goto(`/platform/organisations/${org!.id}?section=settings`);
+    const box = page.getByLabel("Staff allowance");
+    const save = page.getByRole("button", { name: "Save changes" });
+    await expect(box).toHaveValue("");
+    await expect(page.getByText("2 current staff.")).toBeVisible();
+
+    // Under the number of staff: marked here and on the list.
+    await box.fill("1");
+    await expect(page.getByText("1 over the allowance")).toBeVisible();
+    await save.click();
+    await expect(page.getByText("Saved.", { exact: true })).toBeVisible({ timeout: 20_000 });
+    expect(await saved()).toBe(1);
+    await page.goto("/platform/organisations");
+    await expect(page.getByRole("row", { name: new RegExp(name) })).toContainText("over allowance");
+
+    // Enough places: the mark goes. Emptied: not set again.
+    await page.goto(`/platform/organisations/${org!.id}?section=settings`);
+    await expect(box).toHaveValue("1");
+    await box.fill("2");
+    await expect(page.getByText(/over the allowance/)).toHaveCount(0);
+    await save.click();
+    await expect.poll(saved, { timeout: 20_000 }).toBe(2);
+    await box.fill("");
+    await save.click();
+    await expect.poll(saved, { timeout: 20_000 }).toBeNull();
+  } finally {
+    await context.close();
+    for (const id of people) await db.auth.admin.deleteUser(id);
     await db.from("organisations").delete().eq("id", org!.id);
   }
 });

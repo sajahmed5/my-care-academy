@@ -114,42 +114,26 @@ export function serviceTypeLabel(value: string | null): string {
 }
 
 /**
- * Size bands. Learners are unlimited on every package and no invite is ever
- * blocked — the band is what the monthly price is agreed against, because a
- * flat fee is too steep for a service with a handful of staff.
- *
- * Nothing enforces a band. When an organisation grows past the one recorded
- * against it, the platform admin sees that and decides when to re-price; a
- * customer's price never moves on its own.
+ * Staff allowance: how many current staff the agreed price covers, typed in
+ * as a number (issue report 105; it was a size band). Learners are unlimited
+ * on every package and no invite is ever blocked. When an organisation grows
+ * past its allowance, the platform admin sees that and decides when to
+ * re-price; a customer's price never moves on its own.
  */
-export const SIZE_BANDS = [
-  { value: "under_10", label: "Under 10 staff", min: 0, max: 9 },
-  { value: "10_to_25", label: "10–25 staff", min: 10, max: 25 },
-  { value: "over_25", label: "25+ staff", min: 26, max: null },
-] as const;
+export const MAX_STAFF_ALLOWANCE = 100_000;
 
-export type SizeBand = (typeof SIZE_BANDS)[number]["value"];
-
-export function sizeBandLabel(value: string | null): string {
-  if (!value) return "Not set";
-  return SIZE_BANDS.find((b) => b.value === value)?.label ?? value;
+/** What was typed in the box: a whole number, or null when left empty. */
+export function parseStaffAllowance(value: unknown): { allowance: number | null; error?: string } {
+  const text = String(value ?? "").trim();
+  if (!text) return { allowance: null };
+  const n = /^\d+$/.test(text) ? Number(text) : NaN;
+  if (!(n >= 1 && n <= MAX_STAFF_ALLOWANCE)) {
+    return { allowance: null, error: "The staff allowance must be a whole number, 1 or more. Leave it empty if it isn't agreed yet." };
+  }
+  return { allowance: n };
 }
 
-/** The band a headcount actually falls in, for comparison with the recorded one. */
-export function bandForHeadcount(learners: number): SizeBand {
-  if (learners <= 9) return "under_10";
-  if (learners <= 25) return "10_to_25";
-  return "over_25";
-}
-
-/**
- * Whether current staff have grown past the band recorded against an
- * organisation — the signal to look at its price. An organisation with no band
- * recorded has nothing to outgrow.
- */
-export function hasOutgrownBand(recorded: string | null, staff: number): boolean {
-  if (!recorded) return false;
-  const order: string[] = SIZE_BANDS.map((b) => b.value);
-  const recordedAt = order.indexOf(recorded);
-  return recordedAt >= 0 && order.indexOf(bandForHeadcount(staff)) > recordedAt;
+/** How many current staff are over the allowance: 0 within it, or with none set. */
+export function staffOverAllowance(allowance: number | null, staff: number): number {
+  return allowance === null ? 0 : Math.max(0, staff - allowance);
 }

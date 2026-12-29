@@ -8,9 +8,9 @@ import {
   PACKAGE_TIERS,
   ORG_STATUSES,
   SERVICE_TYPES,
-  SIZE_BANDS,
-  bandForHeadcount,
-  sizeBandLabel,
+  MAX_STAFF_ALLOWANCE,
+  parseStaffAllowance,
+  staffOverAllowance,
   tierLabel,
 } from "@/lib/organisations";
 import { FEATURE_CATEGORIES, FEATURES, featureHint } from "@/lib/features";
@@ -26,16 +26,14 @@ export interface EditableOrg {
   package_tier: string;
   status: string;
   service_type: string | null;
-  size_band: string | null;
-  /** Current staff (leavers excluded) — compared with the recorded band. */
+  staff_allowance: number | null;
+  /** Current staff (leavers excluded) — compared with the allowance. */
   learners: number;
   overrides: { feature: string; enabled: boolean; note: string | null }[];
 }
 
 const selectClass =
   "flex h-9 w-full rounded-lg border border-input bg-background px-3 text-sm";
-
-const bandOrder = SIZE_BANDS.map((b) => b.value as string);
 
 export function EditOrgForm({
   org,
@@ -50,12 +48,9 @@ export function EditOrgForm({
     {} as SaveState,
   );
   const [tier, setTier] = useState(org.package_tier);
-  const [band, setBand] = useState(org.size_band ?? "");
+  const [allowance, setAllowance] = useState(org.staff_allowance?.toString() ?? "");
 
-  const actualBand = bandForHeadcount(org.learners);
-  const bandGap = band
-    ? bandOrder.indexOf(actualBand) - bandOrder.indexOf(band)
-    : 0;
+  const over = staffOverAllowance(parseStaffAllowance(allowance).allowance, org.learners);
 
   // Text inputs keep their defaults from when the form opened. The form is
   // never reset (see onSubmit), so after a save the fields already hold what
@@ -141,31 +136,24 @@ export function EditOrgForm({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="size_band">Size band</Label>
-          <select
-            id="size_band"
-            name="size_band"
-            value={band}
-            onChange={(e) => setBand(e.target.value)}
-            className={selectClass}
-          >
-            <option value="">Not set</option>
-            {SIZE_BANDS.map((b) => (
-              <option key={b.value} value={b.value}>
-                {b.label}
-              </option>
-            ))}
-          </select>
+          <Label htmlFor="staff_allowance">Staff allowance</Label>
+          <Input
+            id="staff_allowance"
+            name="staff_allowance"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={MAX_STAFF_ALLOWANCE}
+            step={1}
+            placeholder="Not set"
+            value={allowance}
+            onChange={(e) => setAllowance(e.target.value)}
+          />
           <p className="text-xs text-muted-foreground">
-            {org.learners} current staff — {sizeBandLabel(actualBand).toLowerCase()}.
-            {bandGap > 0 && (
+            {org.learners} current staff. Nobody is blocked if they go over.
+            {over > 0 && (
               <span className="ml-1.5 inline-flex rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-900 dark:bg-amber-500/15 dark:text-amber-300">
-                Has outgrown its band
-              </span>
-            )}
-            {bandGap < 0 && (
-              <span className="ml-1.5 inline-flex rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">
-                Smaller than its band
+                {over} over the allowance
               </span>
             )}
           </p>

@@ -203,9 +203,9 @@ export function OrgsTable({ rows, all }: { rows: OrgEngagementRow[]; all?: strin
                     </td>
                     <td className="px-3 py-2 text-muted-foreground">
                       {tierLabel(r.tier)}
-                      {r.outgrownBand && (
+                      {r.overAllowance && (
                         <span className="ml-2 whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
-                          outgrown band
+                          over allowance
                         </span>
                       )}
                     </td>
