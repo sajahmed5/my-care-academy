@@ -146,6 +146,9 @@ export async function assertActiveMember(
 ): Promise<void> {
   if (context.role === "platform_admin") return;
   const member = await memberStatus(context.userId, context.organisationId);
+  // Moved to another company in their group since they signed in (GROUPS.md):
+  // the session still names the old one until it's refreshed, up to an hour.
+  if (member.organisationId && member.organisationId !== context.organisationId) redirect("/auth/moved");
   if (member.status === "deactivated") redirect("/suspended");
   if (member.orgStatus === "suspended") redirect("/suspended");
   // A free trial that has ended pauses the whole company (TRIAL.md). The
@@ -155,6 +158,8 @@ export async function assertActiveMember(
 
 export interface MemberStatus {
   status: string | null;
+  /** The company on their own row now, which the session may lag behind. */
+  organisationId: string | null;
   orgStatus: string | null;
   /** When the organisation's free trial ends, or null (lib/trial.ts). */
   trialEndsAt: string | null;
@@ -178,7 +183,7 @@ export const memberStatus = cache(
     const [{ data: me }, { data: org }] = await Promise.all([
       supabase
         .from("users")
-        .select("status, last_seen_at, full_name, walkthrough")
+        .select("status, organisation_id, last_seen_at, full_name, walkthrough")
         .eq("id", userId)
         .maybeSingle(),
       organisationId
@@ -191,6 +196,7 @@ export const memberStatus = cache(
     ]);
     return {
       status: me?.status ?? null,
+      organisationId: me?.organisation_id ?? null,
       orgStatus: org?.status ?? null,
       trialEndsAt: org?.trial_ends_at ?? null,
       lastSeenAt: me?.last_seen_at ?? null,
