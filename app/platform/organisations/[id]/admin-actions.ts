@@ -10,7 +10,7 @@ import { trialState, ukDateKey } from "@/lib/trial";
 import { sendInviteEmail } from "@/lib/email";
 import { setupUrl } from "@/lib/account-setup";
 import { siteOrigin } from "@/lib/site-url";
-import { loadOrgEmail } from "@/lib/org-emails";
+import { isAccountEmail, loadOrgEmail } from "@/lib/org-emails";
 import { logAudit } from "@/lib/audit";
 import { giveTemporaryPassword } from "@/lib/temporary-password";
 import type { SaveState } from "@/app/platform/actions";
@@ -283,6 +283,7 @@ export async function resendAccountEmailAction(_prev: ResendState, formData: For
   const emailId = String(formData.get("emailId") ?? "");
   const email = await loadOrgEmail(orgId, emailId);
   if (!email?.person) return { ok: false, error: "That person isn't in this organisation any more." };
+  if (!isAccountEmail(email.type)) return { ok: false, error: "Only an account email can be sent again." };
   if (email.person.status === "deactivated") return { ok: false, error: "Reactivate them first: a deactivated account can't sign in." };
 
   const admin = createAdminClient();

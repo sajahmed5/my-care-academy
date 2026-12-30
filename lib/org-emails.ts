@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fetchAll } from "@/lib/fetch-all";
-import { ACCOUNT_EMAIL_LABELS, ACCOUNT_EMAIL_TYPES, type AccountEmailType } from "@/lib/email-record";
+import { chunked, fetchAll } from "@/lib/fetch-all";
+import { ACCOUNT_EMAIL_LABELS, ACCOUNT_EMAIL_TYPES, OTHER_EMAIL_KINDS, type AccountEmailType, type OtherEmailType } from "@/lib/email-record";
 
 /**
  * The emails a company's people were sent, for the platform's Emails tab
@@ -22,7 +22,7 @@ export interface OrgEmailRow {
   subject: string;
   sent: boolean;
   at: string;
-  /** Account emails open in full. */
+  /** Whether it opens in full: account emails, and ours to the company. */
   hasCopy: boolean;
 }
 
@@ -32,9 +32,15 @@ const OTHER_LABELS: Record<string, string> = {
   renewal: "Renewal reminder",
   required_again: "Required again",
   engagement_alert: "Engagement alert",
+  training_assigned: "Training assigned",
+  org_nudge: "Reminder from a manager",
+  org_signin_nudge: "Sign-in reminder from a manager",
+  org_renewal_nudge: "Renewal reminder from a manager",
+  contact_enquiry_ack: "Website enquiry received",
 };
 
 export function emailKind(type: string): string {
+  if (type in OTHER_EMAIL_KINDS) return OTHER_EMAIL_KINDS[type as OtherEmailType].label;
   return (ACCOUNT_EMAIL_LABELS as Record<string, string>)[type] ?? OTHER_LABELS[type] ?? type.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 }
 
@@ -42,19 +48,28 @@ export function isAccountEmail(type: string): type is AccountEmailType {
   return (ACCOUNT_EMAIL_TYPES as readonly string[]).includes(type);
 }
 
+function keepsCopy(type: string): boolean {
+  return type in OTHER_EMAIL_KINDS && OTHER_EMAIL_KINDS[type as OtherEmailType].keep === "copy";
+}
+
 export function roleName(role: string): string {
   return role === "org_admin" ? "Manager" : role === "org_office" ? "Office worker" : role === "candidate" ? "Candidate" : "Carer";
 }
 
-/** The newest emails first; at most `limit`. */
-export async function loadOrgEmails(orgId: string, show: EmailShow, limit = 300): Promise<OrgEmailRow[]> {
+export const EMAILS_PER_PAGE = 300;
+
+/** The newest emails first, a page at a time (page 0 is the newest). */
+export async function loadOrgEmails(orgId: string, show: EmailShow, page = 0): Promise<{ rows: OrgEmailRow[]; more: boolean }> {
   const admin = createAdminClient();
+  const from = page * EMAILS_PER_PAGE;
   let query = admin
     .from("email_log")
     .select("id, to_email, type, subject, sent, created_at")
     .eq("organisation_id", orgId)
     .order("created_at", { ascending: false })
-    .limit(limit);
+    .order("id")
+    // One past the page, to know whether there is another.
+    .range(from, from + EMAILS_PER_PAGE);
   if (show === "account") query = query.in("type", ACCOUNT_EMAIL_TYPES as unknown as string[]);
   if (show === "other") query = query.not("type", "in", `(${ACCOUNT_EMAIL_TYPES.join(",")})`);
   const [{ data: rows, error }, people] = await Promise.all([
@@ -65,7 +80,17 @@ export async function loadOrgEmails(orgId: string, show: EmailShow, limit = 300)
   ]);
   if (error) throw new Error(`Emails couldn't be read: ${error.message}`);
   const byEmail = new Map(people.map((p) => [p.email.toLowerCase(), p]));
-  return (rows ?? []).map((r) => {
+  const shown = (rows ?? []).slice(0, EMAILS_PER_PAGE);
+  // Our own emails to the company open too, where a copy was kept: those from
+  // before 30 Dec 2026 have only a subject line. Asked for apart from the
+  // rows, so the list never reads the copies themselves.
+  const ours = shown.filter((r) => keepsCopy(r.type as string)).map((r) => r.id as string);
+  const copied = new Set<string>();
+  for (const ids of chunked(ours)) {
+    const { data } = await admin.from("email_log").select("id").in("id", ids).not("html", "is", null);
+    for (const r of data ?? []) copied.add(r.id as string);
+  }
+  const list = shown.map((r) => {
     const p = byEmail.get((r.to_email as string).toLowerCase());
     return {
       id: r.id as string,
@@ -76,9 +101,10 @@ export async function loadOrgEmails(orgId: string, show: EmailShow, limit = 300)
       subject: r.subject as string,
       sent: !!r.sent,
       at: r.created_at as string,
-      hasCopy: isAccountEmail(r.type as string),
+      hasCopy: isAccountEmail(r.type as string) || copied.has(r.id as string),
     };
   });
+  return { rows: list, more: (rows ?? []).length > EMAILS_PER_PAGE };
 }
 
 export interface OrgEmail {

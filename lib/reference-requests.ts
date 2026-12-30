@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hashToken, newToken } from "@/lib/candidate-links";
 import { siteOrigin } from "@/lib/site-url";
+import type { EmailRecord } from "@/lib/email-record";
 import { sendEmail, sendEmailBatch } from "@/lib/email";
 import { emailButton, emailLayout, emailLinkFallback, esc } from "@/lib/email-layout";
 import { chunk } from "@/lib/engine-digest";
@@ -68,13 +69,14 @@ async function freshLink(admin: Admin, r: RequestRow, by: string | null, reminde
 }
 
 /** The email asking a referee for their reference, sent as the company. */
-function requestEmail(r: RequestRow, raw: string, origin: string, reminder: boolean): { to: string; subject: string; html: string; organisationId: string } {
+function requestEmail(r: RequestRow, raw: string, origin: string, reminder: boolean): { to: string; subject: string; html: string; organisationId: string; record: EmailRecord } {
   const candidate = (r.candidates as { full_name: string } | null)?.full_name ?? "a candidate";
   const company = (r.organisations as { name: string } | null)?.name ?? "a care company";
   const link = `${origin}/reference?t=${raw}`;
   return {
     to: r.email as string,
     organisationId: r.organisation_id as string,
+    record: { type: "reference_request" },
     subject: `${reminder ? "Reminder: r" : "R"}eference for ${candidate}`,
     html: emailLayout({
       heading: `A reference for ${candidate}`,

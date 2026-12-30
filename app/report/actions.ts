@@ -107,13 +107,11 @@ export async function submitReportAction(input: {
         },
         await siteOrigin(),
       );
-      const sent = await sendEmail({ to: context.email, subject, html });
-      await admin.from("email_log").insert({
-        organisation_id: context.organisationId,
-        to_email: context.email,
-        type: "issue_report_received",
+      await sendEmail({
+        to: context.email,
         subject,
-        sent,
+        html,
+        record: { type: "issue_report_received", organisationId: context.organisationId, userId: context.userId },
       });
     } catch (err) {
       console.error("report confirmation email failed:", err);

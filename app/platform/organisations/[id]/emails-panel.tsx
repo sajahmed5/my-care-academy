@@ -4,17 +4,18 @@ import { formatDateTime } from "@/lib/dates";
 import { loadOrgEmails, type EmailShow } from "@/lib/org-emails";
 
 const SHOWS: { key: EmailShow; label: string }[] = [
-  { key: "account", label: "Account emails" },
-  { key: "other", label: "Reminders and reports" },
   { key: "all", label: "All" },
+  { key: "account", label: "Account emails" },
+  { key: "other", label: "Everything else" },
 ];
 
 /**
  * The Emails tab (ACCOUNT-ACCESS.md): everything we've emailed this
- * company's people, newest first. Account emails open in full.
+ * company's people, newest first. Account emails, and ours to its managers,
+ * open in full.
  */
-export async function EmailsPanel({ orgId, show }: { orgId: string; show: EmailShow }) {
-  const rows = await loadOrgEmails(orgId, show);
+export async function EmailsPanel({ orgId, show, page }: { orgId: string; show: EmailShow; page: number }) {
+  const { rows, more } = await loadOrgEmails(orgId, show, page);
   const base = `/platform/organisations/${orgId}`;
   return (
     <section aria-labelledby="emails-heading" className="space-y-4">
@@ -22,7 +23,8 @@ export async function EmailsPanel({ orgId, show }: { orgId: string; show: EmailS
         <div>
           <h2 id="emails-heading" className="text-lg font-extrabold tracking-tight">Emails sent</h2>
           <p className="text-sm text-muted-foreground">
-            Everything we&apos;ve emailed this company&apos;s people. Account emails open in full, with sign-in links taken out.
+            Everything we&apos;ve emailed this company&apos;s people. Account emails and ours to its managers open in full,
+            with sign-in links taken out. HR emails show that one was sent, not what it said.
           </p>
         </div>
         <nav aria-label="Show" className="flex flex-wrap gap-1 rounded-xl bg-muted p-1">
@@ -98,7 +100,18 @@ export async function EmailsPanel({ orgId, show }: { orgId: string; show: EmailS
           </tbody>
         </table>
       </div>
-      {rows.length >= 300 && <p className="text-sm text-muted-foreground">The newest 300 are shown.</p>}
+      {(more || page > 0) && (
+        <nav aria-label="Pages" className="flex items-center justify-between gap-3 text-sm font-semibold">
+          {page > 0 ? (
+            <Link href={`${base}?section=emails&show=${show}&page=${page - 1}`} className="text-primary hover:underline">Newer emails</Link>
+          ) : (
+            <span />
+          )}
+          {more && (
+            <Link href={`${base}?section=emails&show=${show}&page=${page + 1}`} className="text-primary hover:underline">Older emails</Link>
+          )}
+        </nav>
+      )}
     </section>
   );
 }

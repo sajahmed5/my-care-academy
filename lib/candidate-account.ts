@@ -108,6 +108,7 @@ export async function makeCandidateStaff(admin: Admin, candidateId: string, orgI
   await sendEmail({
     to: c.email as string,
     organisationId: orgId,
+    record: { type: "staff_welcome", userId: c.user_id as string },
     subject: `Welcome to ${company}`,
     html: emailLayout({
       heading: `Welcome to ${company}`,

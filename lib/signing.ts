@@ -34,6 +34,7 @@ export async function emailDocumentsReady(admin: Admin, candidateId: string, tit
   return sendEmail({
     to: c.email as string,
     organisationId: c.organisation_id as string,
+    record: { type: "documents_to_sign" },
     subject: `${company}: your documents to sign`,
     html: emailLayout({
       heading: "Your documents are ready to sign",

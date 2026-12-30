@@ -62,12 +62,13 @@ export default async function OrganisationDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ section?: string; show?: string }>;
+  searchParams: Promise<{ section?: string; show?: string; page?: string }>;
 }) {
   const context = await requireRole("platform_admin");
   const { id } = await params;
-  const { section: sectionParam, show: showParam } = await searchParams;
-  const show: EmailShow = showParam === "other" || showParam === "all" ? showParam : "account";
+  const { section: sectionParam, show: showParam, page: pageParam } = await searchParams;
+  const show: EmailShow = showParam === "other" || showParam === "account" ? showParam : "all";
+  const emailsPage = Math.min(1000, Math.max(0, Math.trunc(Number(pageParam)) || 0));
   // One page used to carry the stats, the admins, every learner and the
   // settings form in a single scroll; on a 260-learner organisation that was
   // a page nobody reached the bottom of (Saj, 24 Oct 2026).
@@ -302,7 +303,7 @@ export default async function OrganisationDetailPage({
           </>
         )}
 
-        {section === "emails" && <EmailsPanel orgId={org.id} show={show} />}
+        {section === "emails" && <EmailsPanel orgId={org.id} show={show} page={emailsPage} />}
 
         {section === "learners" && (
           <Card>

@@ -70,14 +70,8 @@ export async function nudgeOrgAdminsAction(orgId: string): Promise<OrgNudgeResul
 <p>We noticed some of your staff still have training to complete on My Care Academy.</p>
 <p>Please <a href="${origin}/org">log in to your organisation console</a> to review who's outstanding, assign courses, and send reminders.</p>
 <p>If we can help you get set up, just reply to this email.</p>`;
-    const sent = await sendEmail({ to: a.email!, subject, html });
-    await admin.from("email_log").insert({
-      organisation_id: orgId,
-      to_email: a.email,
-      type: "platform_nudge",
-      subject,
-      sent,
-    });
+    // The record is also what the 24-hour guard above counts.
+    const sent = await sendEmail({ to: a.email!, subject, html, record: { type: "platform_nudge", organisationId: orgId } });
     if (sent) reminded += 1;
   }
 

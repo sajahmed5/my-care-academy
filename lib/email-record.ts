@@ -1,14 +1,17 @@
 /**
- * Copies of account emails (ACCOUNT-ACCESS.md): invitations, password resets,
- * candidate logins and trial emails are recorded in email_log with the email
- * as it was sent, so the platform can open it on a company's Emails tab.
+ * The record of what a company's people were emailed (ACCOUNT-ACCESS.md),
+ * for the platform's Emails tab. Every email to them is recorded in
+ * email_log (Ammara, 30 Dec 2026); how much is kept depends on its kind:
+ * account emails and ours to a company's managers keep the email as it was
+ * sent, a company's own emails to its people keep the subject line, and HR
+ * and recruitment decisions keep neither, only that one went.
  *
  * A copy must never be a way in. Every sign-in link in it is removed before
  * it's stored: the button points nowhere and is greyed, and the "paste this
  * link" text says the link was removed.
  */
 
-/** The kinds of email that keep a full copy. */
+/** Emails about getting in: full copies, which can be sent again with a fresh link. */
 export type AccountEmailType =
   | "invitation"
   | "password_reset"
@@ -32,11 +35,58 @@ export const ACCOUNT_EMAIL_LABELS: Record<AccountEmailType, string> = {
   trial_ending: "Trial ending",
 };
 
+/**
+ * Every other kind recorded through sendEmail's `record`.
+ *
+ *   copy     the email as sent, as account emails keep
+ *   subject  its subject line only
+ *   private  a neutral line in place of the subject: that a hearing, a
+ *            sickness report or a rejection was emailed is the company's
+ *            business, and the subject alone would give it away
+ */
+export const OTHER_EMAIL_KINDS = {
+  demo_requested: { label: "Demo booking", keep: "copy" },
+  platform_nudge: { label: "Nudge from us", keep: "copy" },
+  domain_live: { label: "Web address is live", keep: "copy" },
+  report_request_update: { label: "Bespoke report update", keep: "copy" },
+  report_request_message: { label: "Bespoke report message", keep: "copy" },
+  issue_report_received: { label: "Issue received", keep: "copy" },
+  issue_report_update: { label: "Issue update", keep: "copy" },
+  feature_asked: { label: "Asked about a feature", keep: "subject" },
+  bespoke_report: { label: "Bespoke report", keep: "subject" },
+  application_link: { label: "Application form link", keep: "subject" },
+  application_sent_back: { label: "Application: something to change", keep: "subject" },
+  literacy_test: { label: "Reading and writing test", keep: "subject" },
+  documents_to_sign: { label: "Documents to sign", keep: "subject" },
+  staff_welcome: { label: "Welcome to the team", keep: "subject" },
+  recruitment_letter: { label: "Recruitment letter", keep: "private" },
+  reference_request: { label: "Reference request", keep: "private" },
+  hr_email: { label: "HR email", keep: "private" },
+} as const satisfies Record<string, { label: string; keep: "copy" | "subject" | "private" }>;
+
+export type OtherEmailType = keyof typeof OTHER_EMAIL_KINDS;
+export type RecordedEmailType = AccountEmailType | OtherEmailType;
+
+/** What the record says in place of a private email's subject. */
+export const PRIVATE_SUBJECT = "Private to the company, so its subject and wording aren't kept here";
+
+/** What email_log stores of an email of this kind. */
+export function keptOf(type: RecordedEmailType, subject: string, html: string): { subject: string; html: string | null } {
+  const keep = type in OTHER_EMAIL_KINDS ? OTHER_EMAIL_KINDS[type as OtherEmailType].keep : "copy";
+  if (keep === "private") return { subject: PRIVATE_SUBJECT, html: null };
+  return { subject, html: keep === "copy" ? redactSignInLinks(html) : null };
+}
+
 /** How long a copy is kept before the daily job clears it. */
 export const COPY_KEEP_DAYS = 365;
 
-export interface AccountEmailRecord {
-  type: AccountEmailType;
+export interface EmailRecord {
+  type: RecordedEmailType;
+  /**
+   * The company whose Emails tab it belongs on, when the email itself goes
+   * out as us rather than in the company's name (sendEmail's organisationId).
+   */
+  organisationId?: string | null;
   /** The account the email was about, where there is one. */
   userId?: string | null;
   /** Who caused it to be sent; null for the daily jobs. */
@@ -64,32 +114,36 @@ export function redactSignInLinks(html: string): string {
     .replace(SIGN_IN_LINK, REMOVED_LINK_TEXT);
 }
 
-/** Store the copy. Never throws: a failed record mustn't fail the send. */
-export async function recordAccountEmail(opts: {
+export interface EmailToRecord {
   to: string;
   subject: string;
   html: string;
   organisationId?: string | null;
   sent: boolean;
-  record: AccountEmailRecord;
-}): Promise<void> {
+  record: EmailRecord;
+}
+
+/** Record what was sent. Never throws: a failed record mustn't fail the send. */
+export async function recordEmails(emails: EmailToRecord[]): Promise<void> {
+  if (emails.length === 0) return;
   try {
     const { createAdminClient } = await import("./supabase/admin");
     const { error } = await createAdminClient()
       .from("email_log")
-      .insert({
-        organisation_id: opts.organisationId ?? null,
-        to_email: opts.to,
-        type: opts.record.type,
-        subject: opts.subject,
-        sent: opts.sent,
-        html: redactSignInLinks(opts.html),
-        user_id: opts.record.userId ?? null,
-        sent_by: opts.record.sentBy ?? null,
-      });
-    if (error) console.error("Account email copy not stored:", error.message);
+      .insert(
+        emails.map((e) => ({
+          organisation_id: e.record.organisationId ?? e.organisationId ?? null,
+          to_email: e.to,
+          type: e.record.type,
+          sent: e.sent,
+          ...keptOf(e.record.type, e.subject, e.html),
+          user_id: e.record.userId ?? null,
+          sent_by: e.record.sentBy ?? null,
+        })),
+      );
+    if (error) console.error("Email record not stored:", error.message);
   } catch (err) {
-    console.error("Account email copy not stored:", err);
+    console.error("Email record not stored:", err);
   }
 }
 

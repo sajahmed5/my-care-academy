@@ -255,7 +255,7 @@ export async function bookDemoAction(_prev: DemoBookingState, form: FormData): P
     const origin = await siteOrigin();
     await Promise.all([
       sendEmail({ to: INBOX, ...demoBookedNotificationEmail(booking, origin), replyTo: email }),
-      sendEmail({ to: email, ...demoRequestedEmail(booking), replyTo: INBOX }),
+      sendEmail({ to: email, ...demoRequestedEmail(booking), replyTo: INBOX, record: { type: "demo_requested", organisationId: orgId } }),
     ]);
   } catch (e) {
     // The booking stands; it's on the company's platform page either way.

@@ -90,7 +90,7 @@ export async function setRequestStatusAction(requestId: string, status: string):
         origin,
         (built?.[0]?.id as string | undefined) ?? null,
       );
-      await sendEmail({ to: who.email, ...mail });
+      await sendEmail({ to: who.email, ...mail, record: { type: "report_request_update", organisationId: request.organisation_id as string } });
     }
   }
 
@@ -131,7 +131,7 @@ export async function postOurMessageAction(requestId: string, _prev: SaveState, 
       "My Care Academy",
       origin,
     );
-    await sendEmail({ to: who.email, ...mail });
+    await sendEmail({ to: who.email, ...mail, record: { type: "report_request_message", organisationId: request.organisation_id as string, sentBy: context.userId } });
   }
 
   revalidatePath(`/platform/bespoke-reports/requests/${requestId}`);

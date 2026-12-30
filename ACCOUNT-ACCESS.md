@@ -88,3 +88,22 @@ One change per release commit, as always.
    before anything is made; the company is removed again if nobody could be
    added. Both forms submit through a transition, so an error keeps what
    was typed.
+
+## Every email on the tab (30 Dec 2026)
+
+The tab was missing the demo booking email, and others: only account emails
+and those that wrote their own log row were on it. Now every email to a
+company's people is recorded, through `sendEmail({ record })` or its own log
+row, and `tests/email-sends.test.ts` fails for one that isn't. How much is
+kept is set per kind in `lib/email-record.ts`:
+
+- **In full:** account emails, and ours to a company's managers (demo
+  bookings, nudges, bespoke report updates, issue replies, web address live).
+- **Subject line only:** training reminders, assignments and digests, as
+  before, and a company's everyday emails to candidates and new starters.
+- **Neither, only that one was sent:** HR emails, recruitment letters and
+  reference requests. A subject such as "Invitation to a disciplinary
+  hearing" would tell us, and the company's office workers, what only the
+  people dealing with it should know.
+
+The tab opens on All, 300 to a page.

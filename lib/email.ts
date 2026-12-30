@@ -1,6 +1,6 @@
 import { brandEmailHtml, emailButton, emailLayout, emailLinkFallback, esc, pointLinksAt } from "./email-layout";
 import { SETUP_LINK_DAYS } from "./account-setup";
-import { recordAccountEmail, type AccountEmailRecord } from "./email-record";
+import { recordEmails, type EmailRecord } from "./email-record";
 
 const DEFAULT_FROM = "My Care Academy <onboarding@resend.dev>";
 
@@ -110,16 +110,18 @@ export async function sendEmail({
   attachments?: { filename: string; content: string }[];
   organisationId?: string | null;
   /**
-   * An account email (lib/email-record): keep a copy of it as sent, sign-in
-   * links removed, in email_log. Recorded as "not sent" when sending is off.
+   * Puts it on the company's Emails tab (lib/email-record): its kind says
+   * how much is kept. Pass it for every email to a company's people; only
+   * emails to our own inbox go without (tests/email-sends.test.ts checks).
+   * Recorded as "not sent" when sending is off.
    */
-  record?: AccountEmailRecord;
+  record?: EmailRecord;
 }): Promise<boolean> {
   const apiKey = emailApiKey();
   if (!apiKey && !record) return false;
   const company = await asCompany(organisationId, html, replyTo);
   const sent = apiKey ? await dispatch(apiKey, to, subject, company, attachments) : false;
-  if (record) await recordAccountEmail({ to, subject, html: company.html, organisationId, sent, record });
+  if (record) await recordEmails([{ to, subject, html: company.html, organisationId, sent, record }]);
   return sent;
 }
 
@@ -172,6 +174,15 @@ const BATCH_MAX = 100;
  * email log rather than retried here.
  */
 export async function sendEmailBatch(
+  messages: { to: string; subject: string; html: string; organisationId?: string | null; record?: EmailRecord }[],
+): Promise<boolean[]> {
+  const sent = await dispatchBatch(messages);
+  // As sendEmail's `record`; callers that keep their own log leave it out.
+  await recordEmails(messages.flatMap((m, i) => (m.record ? [{ ...m, record: m.record, sent: sent[i] }] : [])));
+  return sent;
+}
+
+async function dispatchBatch(
   messages: { to: string; subject: string; html: string; organisationId?: string | null }[],
 ): Promise<boolean[]> {
   const apiKey = emailApiKey();

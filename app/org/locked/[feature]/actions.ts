@@ -45,7 +45,7 @@ export async function askManagerAction(feature: string): Promise<{ ok: boolean; 
     footer: "My Care Academy — sent because a member of your office asked for it.",
   });
   const results = await Promise.all(
-    to.map((email) => sendEmail({ to: email, subject: `${name} asked about ${copy.area} on My Care Academy`, html })),
+    to.map((email) => sendEmail({ to: email, subject: `${name} asked about ${copy.area} on My Care Academy`, html, record: { type: "feature_asked", organisationId: context.organisationId, sentBy: context.userId } })),
   );
   return results.some(Boolean) ? { ok: true } : { ok: false, error: "The email couldn't be sent. Try again later." };
 }

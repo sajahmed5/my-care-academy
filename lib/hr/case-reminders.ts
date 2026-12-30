@@ -78,6 +78,7 @@ export async function processCaseReminders(admin: Admin, now: Date, dryRun: bool
     [...lines.values()].map(({ to, orgId, items }) => ({
       to,
       organisationId: orgId,
+      record: { type: "hr_email" as const },
       subject: "HR cases: deadlines coming up",
       html: emailLayout({
         heading: "Deadlines on your HR cases",

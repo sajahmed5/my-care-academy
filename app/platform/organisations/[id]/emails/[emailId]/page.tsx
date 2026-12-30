@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/auth";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Pill } from "@/components/pill";
 import { formatDateTime } from "@/lib/dates";
-import { loadOrgEmail } from "@/lib/org-emails";
+import { isAccountEmail, loadOrgEmail } from "@/lib/org-emails";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { EmailActions } from "./email-actions";
 
@@ -61,13 +61,13 @@ export default async function OrgEmailPage({ params }: { params: Promise<{ id: s
             <dd>{email.sent ? <Pill tone="ok">Sent</Pill> : <Pill tone="danger">Not sent</Pill>}</dd>
           </dl>
 
-          {email.html && (
+          {email.html && isAccountEmail(email.type) && (
             <p className="rounded-xl bg-warn px-3.5 py-3 text-sm text-warn-foreground">
               The sign-in button in this copy is switched off, so this record can&apos;t be used to sign in.
             </p>
           )}
 
-          {email.person ? (
+          {!isAccountEmail(email.type) ? null : email.person ? (
             <EmailActions orgId={id} emailId={email.id} userId={email.person.id} name={email.person.name} email={email.to} />
           ) : (
             <p className="text-sm text-muted-foreground">This address isn&apos;t anyone in the company now, so there&apos;s nothing to send again.</p>

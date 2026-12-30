@@ -63,6 +63,7 @@ export async function emailLeaveDecision(
     await sendEmail({
       to: person.email,
       organisationId: orgId,
+      record: { type: "hr_email" },
       subject: ok ? `Your ${what} is approved` : `Your ${what} request`,
       html: emailLayout({
         body: `<p>Hi ${esc(firstName(person))},</p>

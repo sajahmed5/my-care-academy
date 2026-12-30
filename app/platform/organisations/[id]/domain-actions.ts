@@ -41,6 +41,7 @@ export async function switchOnDomainAction(orgId: string): Promise<{ ok: boolean
         sendEmail({
           to: m.email as string,
           organisationId: orgId,
+          record: { type: "domain_live" },
           subject: `Your training is now at ${check.domain}`,
           html: emailLayout({
             heading: "Your own web address is live",

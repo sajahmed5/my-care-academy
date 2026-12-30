@@ -77,13 +77,11 @@ export async function updateReportAction(input: {
         change,
         await siteOrigin(),
       );
-      const sent = await sendEmail({ to: reporter.email, subject, html });
-      await admin.from("email_log").insert({
-        organisation_id: before.organisation_id,
-        to_email: reporter.email,
-        type: "issue_report_update",
+      const sent = await sendEmail({
+        to: reporter.email,
         subject,
-        sent,
+        html,
+        record: { type: "issue_report_update", organisationId: before.organisation_id, userId: before.user_id },
       });
       emailed = sent ? "sent" : "failed";
     }

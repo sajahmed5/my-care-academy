@@ -110,6 +110,7 @@ export async function bookProbationReviewAction(
       sendEmail({
         to: person.email!,
         organisationId: context.organisationId,
+        record: { type: "hr_email" },
         subject: `Your ${point.label.toLowerCase()} is booked: ${formatDate(input.bookedOn, { day: "numeric", month: "short" })}`,
         html: emailLayout({
           body: `<p>Hi ${esc(firstName(person))},</p>

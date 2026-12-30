@@ -248,6 +248,7 @@ export async function sendBackStepAction(
     await sendEmail({
       to: loaded.candidate.email as string,
       organisationId: context.organisationId,
+      record: { type: "application_sent_back", sentBy: context.userId },
       subject: `${company} needs something changed on your application`,
       html: emailLayout({
         heading: "Something to send again",
@@ -309,6 +310,7 @@ export async function unlockLiteracyAction(
     const sent = await sendEmail({
       to: email!,
       organisationId: context.organisationId,
+      record: { type: "literacy_test", sentBy: context.userId },
       subject: `Your reading and writing test for ${company}`,
       html: emailLayout({
         heading: "Your reading and writing test",

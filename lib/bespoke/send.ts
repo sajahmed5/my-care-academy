@@ -44,6 +44,7 @@ export async function sendReportNow(
         ...scheduledReportEmail(report, organisationName, r, opts.how, opts.format, now),
         attachments: [attachment],
         organisationId: report.organisation_id,
+        record: { type: "bespoke_report", sentBy: opts.sentBy },
       }),
     ),
   );

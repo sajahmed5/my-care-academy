@@ -79,6 +79,6 @@ export async function emailNewGrievance(admin: Admin, orgId: string, caseId: str
     body: `<p>A member of staff has raised a grievance from their own login. Acknowledge it in writing and arrange a meeting without unreasonable delay.</p>${emailButton(`${origin}/org/hr/cases/${caseId}`, "Open the case")}`,
   });
   after(async () => {
-    await sendEmailBatch(to.map((email) => ({ to: email, subject: "A grievance has been raised", html, organisationId: orgId })));
+    await sendEmailBatch(to.map((email) => ({ to: email, subject: "A grievance has been raised", html, organisationId: orgId, record: { type: "hr_email" as const } })));
   });
 }

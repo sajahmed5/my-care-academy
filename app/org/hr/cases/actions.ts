@@ -288,6 +288,7 @@ export async function sendStatementLinkAction(id: string, input: { name: string;
   const sent = await sendEmail({
     to: email,
     organisationId: context.organisationId,
+    record: { type: "hr_email" },
     subject: `${orgName}: a witness statement`,
     html: emailLayout({
       body: `<p>Hello ${esc(name)},</p>

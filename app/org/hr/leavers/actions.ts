@@ -332,6 +332,7 @@ export async function sendReferenceAction(id: string, body: string): Promise<Res
   const sent = await sendEmail({
     to: r.requester_email as string,
     organisationId: context.organisationId,
+    record: { type: "hr_email" },
     subject: `${subject}${company ? `, from ${company}` : ""}`,
     html: hrLetterHtml({ company, date: today, greeting, body: content, fixed: [], signer }).replace(
       "A copy is kept on your file, and you can read it when you sign in.",

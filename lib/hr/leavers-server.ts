@@ -92,6 +92,7 @@ export async function emailTrainingRecord(admin: Admin, orgId: string, userId: s
   const sent = await sendEmail({
     to: person.email as string,
     organisationId: orgId,
+    record: { type: "hr_email" },
     subject: `Your training record from ${company || "your employer"}`,
     html: emailLayout({
       body: `<p>Hi ${esc(firstName(person as never))},</p>
@@ -143,6 +144,7 @@ export async function sendExitLink(admin: Admin, orgId: string, leaverId: string
   return sendEmail({
     to: person.email as string,
     organisationId: orgId,
+    record: { type: "hr_email" },
     subject: `${company}: a few questions as you leave`,
     html: emailLayout({
       body: `<p>Hi ${esc(firstName(person as never))},</p>

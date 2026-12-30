@@ -241,6 +241,7 @@ export async function sendLetter(admin: Admin, letterId: string, orgId: string, 
   const sent = await sendEmail({
     to: person.email,
     organisationId: orgId,
+    record: { type: "hr_email", sentBy: by },
     subject: String(letter.subject),
     html: hrLetterHtml({ company, date: ukDate(today), greeting, body, fixed, signer }),
   });

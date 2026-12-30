@@ -76,5 +76,6 @@ export async function emailApplicationLink(opts: {
     subject: opts.note ? `Please update your application to ${opts.company}` : `Your application to ${opts.company}`,
     html,
     organisationId: opts.organisationId,
+    record: { type: "application_link" },
   });
 }

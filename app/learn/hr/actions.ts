@@ -73,7 +73,7 @@ ${emailButton(`${origin}/org/hr/absence`, "Open Absence")}`,
   });
   if (to.length) {
     after(async () => {
-      await sendEmailBatch(to.map((email) => ({ to: email, subject: `${who} has reported sick`, html, organisationId: orgId })));
+      await sendEmailBatch(to.map((email) => ({ to: email, subject: `${who} has reported sick`, html, organisationId: orgId, record: { type: "hr_email" as const } })));
     });
   }
   await logAudit({ context, action: "hr.absence_self_reported", entity: "user", entityId: context.userId, detail: { start: input.startDate, reason: input.reason } });

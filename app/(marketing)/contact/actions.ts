@@ -170,6 +170,8 @@ export async function submitEnquiryAction(
     });
 
     const admin = createAdminClient();
+    // From someone who already has a login: it shows on their company's Emails tab.
+    const { data: known } = await admin.from("users").select("organisation_id").eq("email", enquiry.email.toLowerCase()).maybeSingle();
     await admin.from("email_log").insert([
       ...INBOXES.map((to, i) => ({
         organisation_id: null,
@@ -179,7 +181,7 @@ export async function submitEnquiryAction(
         sent: sent[i],
       })),
       {
-        organisation_id: null,
+        organisation_id: (known?.organisation_id as string | null | undefined) ?? null,
         to_email: enquiry.email,
         type: "contact_enquiry_ack",
         subject: receipt.subject,
