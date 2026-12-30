@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/dates";
 import { fetchAll } from "@/lib/fetch-all";
 import { allHref, latest } from "@/lib/latest";
 import { ViewAll } from "@/components/view-all";
+import { COURSE_PROGRESS_PATH, COURSE_PROGRESS_TITLE } from "@/lib/bespoke/course-progress";
 import { NewReport } from "./new-report";
 
 export const metadata = { title: "Bespoke reports" };
@@ -100,6 +101,20 @@ export default async function BespokeReportsPage({
           Enterprise companies ask for reports on their Evidence &amp; exports page. Each is promised within{" "}
           {REPORT_WORKING_DAYS} working days of asking, weekends and bank holidays skipped.
         </p>
+
+        <Link
+          href={COURSE_PROGRESS_PATH}
+          className="group flex flex-wrap items-center justify-between gap-4 rounded-card bg-gradient-to-r from-[#123b4a] via-[#0f5f67] to-[#0f766e] px-6 py-5 text-white"
+        >
+          <span>
+            <span className="block text-xs font-bold uppercase tracking-wider text-white/75">Platform admins only</span>
+            <span className="mt-1 block text-lg font-extrabold">{COURSE_PROGRESS_TITLE}</span>
+            <span className="mt-0.5 block text-sm text-white/85">
+              Every learner&apos;s courses across the organisations you choose, with totals. Excel and PDF.
+            </span>
+          </span>
+          <span className="rounded-lg bg-white px-4 py-2 text-sm font-bold text-[#123b4a] group-hover:bg-white/90">Open report</span>
+        </Link>
 
         <Card>
           <CardHeader>

@@ -44,3 +44,18 @@ Each add-on brings its own standard reports for everyone with it — HR
 (absence, turnover, recruitment sources), Service audits (QA ratings,
 governance report), Concerns (trends) — beside today's four training reports.
 Bespoke is for anything beyond those.
+
+## The platform's own report (30 Dec 2026)
+
+The **Learner Course Progress Report** (issue report 106, Ammara's spec) sits
+at the top of Bespoke reports at `/platform/bespoke-reports/course-progress`.
+It reads across companies, so it isn't one of the builder's reports, which
+belong to one company: only a platform admin can open or download it
+(`requireRole` on the page and the download). `lib/bespoke/course-progress.ts`
+has the rules, the same for the screen, Excel and PDF, and its test uses the
+sample rows from the spec. Where the spec and the data differed:
+
+- `enrolments.time_spent` is seconds, not the minutes the spec assumed.
+- There is a fourth status, **Expired**: passed, but the certificate has run
+  out. It isn't Completed, so it's left out of % complete and can be overdue.
+- Learners are counted by account, not by name.

@@ -10,12 +10,23 @@ import JSZip from "jszip";
  * inline, so there is no shared-strings table to keep in step.
  */
 
-export type XlsxCell = string | number | boolean | null | { date: string };
+/** `styled` picks a cell format from the workbook's own stylesheet (buildXlsx's second argument). */
+export type XlsxCell = string | number | boolean | null | { date: string } | StyledCell;
+
+export interface StyledCell {
+  styled: number;
+  value: string | number | null;
+}
 
 export interface XlsxSheet {
   name: string;
   /** The first row is the header, written bold. */
   rows: XlsxCell[][];
+  /** Rows kept in view while scrolling, the last of them repeated on each printed page. One by default. */
+  headerRows?: number;
+  /** Column widths; worked out from the contents when not given. */
+  widths?: number[];
+  landscape?: boolean;
 }
 
 const xml = (s: string) =>
@@ -62,15 +73,22 @@ export function sheetNames(names: string[]): string[] {
 function cell(ref: string, v: XlsxCell, header: boolean): string {
   const style = header ? ' s="1"' : "";
   if (v === null || v === "") return "";
+  if (typeof v === "object" && "styled" in v) {
+    if (v.value === null || v.value === "") return `<c r="${ref}" s="${v.styled}"/>`;
+    if (typeof v.value === "number") return Number.isFinite(v.value) ? `<c r="${ref}" s="${v.styled}"><v>${v.value}</v></c>` : `<c r="${ref}" s="${v.styled}"/>`;
+    return `<c r="${ref}" t="inlineStr" s="${v.styled}"><is><t xml:space="preserve">${xml(v.value.slice(0, 32_000))}</t></is></c>`;
+  }
   if (typeof v === "object") return `<c r="${ref}" s="2"><v>${excelDate(v.date)}</v></c>`;
   if (typeof v === "number") return Number.isFinite(v) ? `<c r="${ref}"${style}><v>${v}</v></c>` : "";
   if (typeof v === "boolean") return `<c r="${ref}" t="b"${style}><v>${v ? 1 : 0}</v></c>`;
   return `<c r="${ref}" t="inlineStr"${style}><is><t xml:space="preserve">${xml(v.slice(0, 32_000))}</t></is></c>`;
 }
 
-function sheetXml(rows: XlsxCell[][]): string {
+function sheetXml(sheet: XlsxSheet): string {
+  const { rows, landscape } = sheet;
+  const top = sheet.headerRows ?? 1;
   const width = Math.max(1, ...rows.map((r) => r.length));
-  const widths = Array.from({ length: width }, (_, c) => {
+  const widths = sheet.widths ?? Array.from({ length: width }, (_, c) => {
     const longest = Math.max(
       8,
       ...rows.slice(0, 200).map((r) => {
@@ -85,7 +103,7 @@ function sheetXml(rows: XlsxCell[][]): string {
     .map((r, i) => `<row r="${i + 1}">${r.map((v, c) => cell(`${columnName(c)}${i + 1}`, v, i === 0)).join("")}</row>`)
     .join("");
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${body}</sheetData></worksheet>`;
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${landscape ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : ""}<sheetViews><sheetView workbookViewId="0"><pane ySplit="${top}" topLeftCell="A${top + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${body}</sheetData>${landscape ? '<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>' : ""}</worksheet>`;
 }
 
 const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -97,7 +115,18 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>
 </styleSheet>`;
 
-export async function buildXlsx(sheets: XlsxSheet[]): Promise<Uint8Array> {
+/** The column headings of a sheet with a title above them, repeated on every printed page. */
+function printTitles(sheets: XlsxSheet[], names: string[]): string {
+  const defined = sheets.flatMap((s, i) =>
+    s.headerRows
+      ? [`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${xml(names[i].replace(/'/g, "''"))}'!$${s.headerRows}:$${s.headerRows}</definedName>`]
+      : [],
+  );
+  return defined.length ? `<definedNames>${defined.join("")}</definedNames>` : "";
+}
+
+/** `stylesXml` is for a workbook whose cells are `styled`; it must keep the first three formats (plain, bold, date). */
+export async function buildXlsx(sheets: XlsxSheet[], stylesXml = STYLES): Promise<Uint8Array> {
   const names = sheetNames(sheets.map((s) => s.name));
   const zip = new JSZip();
   // No folder entries: Excel doesn't need them and some readers object.
@@ -119,7 +148,7 @@ export async function buildXlsx(sheets: XlsxSheet[]): Promise<Uint8Array> {
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names
       .map((n, i) => `<sheet name="${xml(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`)
-      .join("")}</sheets></workbook>`,
+      .join("")}</sheets>${printTitles(sheets, names)}</workbook>`,
   );
   add(
     "xl/_rels/workbook.xml.rels",
@@ -131,7 +160,7 @@ export async function buildXlsx(sheets: XlsxSheet[]): Promise<Uint8Array> {
       )
       .join("")}<Relationship Id="rId${names.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
   );
-  add("xl/styles.xml", STYLES);
-  sheets.forEach((s, i) => add(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s.rows)));
+  add("xl/styles.xml", stylesXml);
+  sheets.forEach((s, i) => add(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s)));
   return zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
 }
