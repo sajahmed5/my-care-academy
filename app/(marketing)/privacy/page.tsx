@@ -59,8 +59,8 @@ export default function PrivacyPage() {
             You can download a copy of your data or delete your account at any
             time from your dashboard. To exercise other rights, contact your
             organisation&apos;s administrator or{" "}
-            <a href="mailto:privacy@mycareacademy.co.uk" className="underline">
-              privacy@mycareacademy.co.uk
+            <a href="mailto:info@mycareacademy.co.uk" className="underline">
+              info@mycareacademy.co.uk
             </a>
             .
           </p>
