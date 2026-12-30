@@ -69,6 +69,12 @@ describe("the tour's steps", () => {
     }
   });
 
+  it("names no keyboard shortcut, since Windows and Mac differ", () => {
+    for (const enabled of [{}, ENTERPRISE]) {
+      expect(tourSteps("wide", enabled).map((s) => s.body).join(" ")).not.toMatch(/⌘|Ctrl/);
+    }
+  });
+
   it("names the stops on the welcome card", () => {
     expect(tourSummary(ENTERPRISE)).toBe("Seven quick stops: Today, Due, People, Training, Compliance, + New and Search, and you");
     expect(tourSummary({})).toBe("Five quick stops: Today, People, Training, + New and Search, and you");

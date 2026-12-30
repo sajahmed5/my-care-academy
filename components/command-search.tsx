@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -13,8 +13,15 @@ export interface SearchPage {
   description?: string;
 }
 
+// The shortcut as this keyboard has it: Ctrl K for Windows, which most people
+// use and the server renders, and ⌘K on a Mac. The device never changes, so
+// there is nothing to subscribe to.
+const noSubscribe = () => () => {};
+const readShortcut = () => (/Mac|iPhone|iPad/.test(window.navigator.userAgent) ? "⌘K" : "Ctrl K");
+const serverShortcut = () => "Ctrl K";
+
 /**
- * The search in the top bar (redesign, 1 Nov 2026), ⌘K from anywhere: type
+ * The search in the top bar (redesign, 1 Nov 2026), Ctrl K or ⌘K from anywhere: type
  * a page's name to jump to it, or a person's name to find them on the
  * staff list. The pages are the menu the person has, so nothing their
  * package leaves out turns up here either.
@@ -34,6 +41,7 @@ export function CommandSearch({
   const [cursor, setCursor] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const shortcut = useSyncExternalStore(noSubscribe, readShortcut, serverShortcut);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -92,14 +100,14 @@ export function CommandSearch({
   }
 
   // One dialog, two buttons: the pill from lg up, an icon below it. Two
-  // instances would each answer ⌘K and open two dialogs on top of each other.
+  // instances would each answer the shortcut and open two dialogs on top of each other.
   const button = (
     <>
       <button
         type="button"
         onClick={show}
         data-tour="nav-search"
-        aria-label="Search pages and people (⌘K)"
+        aria-label={`Search pages and people (${shortcut})`}
         className={cn(
           "hidden h-11 items-center gap-2 rounded-xl border bg-background px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground 2xl:inline-flex",
           className,
@@ -107,7 +115,7 @@ export function CommandSearch({
       >
         <Search className="size-4" />
         <span>Search</span>
-        <kbd className="ml-1 rounded-md border bg-muted px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground">⌘K</kbd>
+        <kbd className="ml-1 rounded-md border bg-muted px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground">{shortcut}</kbd>
       </button>
       <button
         type="button"
