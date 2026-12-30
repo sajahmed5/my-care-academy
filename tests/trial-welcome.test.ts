@@ -26,6 +26,8 @@ describe("the trial welcome email", () => {
     expect(html).toContain("keeps working for 14 days");
     expect(html).toContain("all of My Care Academy's online training until");
     expect(html).toContain("Three things to try first");
+    expect(html).toContain("just reply to this email.<br>My Care Academy</p>");
+    expect(html).not.toContain("Saj");
     expect(html).not.toMatch(/password:/i);
   });
 

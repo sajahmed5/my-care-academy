@@ -68,7 +68,7 @@ export function trialWelcomeEmail(w: TrialWelcome): { subject: string; html: str
       </ol>
       <p style="color:#587070;font-size:13px">The button keeps working for ${SETUP_LINK_DAYS} days, until you've signed in. If it has stopped working, use "Forgot your password?" on the sign-in page, or reply and we'll sort it.</p>
       ${emailLinkFallback(w.setupLink)}
-      <p>Any questions, just reply to this email.<br>Saj, My Care Academy</p>`,
+      <p>Any questions, just reply to this email.<br>My Care Academy</p>`,
     footer: "My Care Academy — you're receiving this because a free trial was set up for your company.",
   });
   return { subject, html };
