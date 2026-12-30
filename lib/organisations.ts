@@ -7,7 +7,7 @@ export const PACKAGE_TIERS = [
   // "with more professional names"), renamed to these on 23 Oct 2026. The
   // labels are the public names; the keys below are internal and unchanged.
   // The keys' old meanings no longer match since the 29 Oct 2026 regroup:
-  // core is Training only (called Starter until 9 Nov 2026: online training,
+  // core is Training only (online training and nothing else,
   // priced per carer — lib/pricing.ts), core_forms is Growth (the HR pack,
   // Staff Audits and the client list), core_recruitment is Pro (complaints,
   // audits, forms and policies). Stripe's price env vars use the keys, so

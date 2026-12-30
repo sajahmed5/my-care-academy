@@ -60,11 +60,11 @@ const FAQ: [string, string][] = [
   ],
   [
     "What about agency and bank staff?",
-    "The same expectation applies to anyone delivering care on your behalf. Either verify the training they arrive with or assign your own — our plans include unlimited learners, so adding bank staff costs nothing extra.",
+    "The same expectation applies to anyone delivering care on your behalf. Either verify the training they arrive with or assign your own. On Training only you pay for each carer on the system that month, bank staff included.",
   ],
   [
     "How do we start from nothing?",
-    `Assign the core subjects to everyone with a realistic due date, then work the overdue list down. All ${COURSE_COUNT} courses are included in every plan, so the cost does not change with how much catching up you have to do.`,
+    `Assign the core subjects to everyone with a realistic due date, then work the overdue list down. All ${COURSE_COUNT} courses are included in every plan, so a carer costs the same however much catching up they have to do.`,
   ],
 ];
 

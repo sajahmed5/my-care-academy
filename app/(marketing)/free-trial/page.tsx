@@ -101,8 +101,8 @@ export default function FreeTrialPage() {
               </h3>
               <p className="mt-3 text-sm text-[#0f2f3c]/70">
                 The trial is for online training only. HR, supervisions and spot checks, audits, complaints, forms,
-                policies and face-to-face training come with our larger packages. Ask us on a demo if you&apos;d like
-                to see them.
+                policies and face-to-face training come with our larger packages. If you only want one or
+                two of them, we can agree a price. Ask us on a demo if you&apos;d like to see them.
               </p>
             </div>
           </div>

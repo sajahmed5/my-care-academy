@@ -113,7 +113,7 @@ describe("tier contents", () => {
     }
   });
 
-  // Starter is online training only; the HR pack starts at Growth, and is
+  // Training only is online training only; the HR pack starts at Growth, and is
   // never split (30 Oct 2026).
   it("match the packages agreed on 29 Oct 2026 (PACKAGES.md)", () => {
     const has = (tier: string, feature: string) =>

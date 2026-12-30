@@ -40,7 +40,7 @@ const FAQ: [string, string][] = [
   ],
   [
     "Does it cost extra?",
-    "The courses are part of the library, so they are included in every plan at no extra charge. Workplace observation and sign-off is an add-on — ask us and we will explain what it involves.",
+    "The courses are part of the library, so they are included in every plan at no extra charge. Workplace observation and sign-off is included in the Enterprise package.",
   ],
 ];
 
@@ -134,9 +134,8 @@ export default function CareCertificatePage() {
           })}
         </ol>
         <p className="mt-6 max-w-3xl text-sm text-[#0f2f3c]/70">
-          Workplace observation and sign-off is an add-on for services
-          completing the full Care Certificate, with an optional onsite
-          assessment service from us. The e-learning itself is in every plan.
+          The e-learning is in every plan. Workplace observation and sign-off,
+          by your own assessors or ours, is included in the Enterprise package.
         </p>
       </Section>
 

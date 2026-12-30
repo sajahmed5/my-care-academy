@@ -18,6 +18,8 @@ export interface Service {
   intro: string;
   /** What's included — rendered as a checklist. */
   includes: string[];
+  /** Which packages have it, where it isn't in all of them (lib/organisations TIER_DETAILS). */
+  packages?: string;
   /** Hex accent, drawn from the same palette as lib/topic-theme.ts. */
   color: string;
   icon: LucideIcon;
@@ -108,6 +110,7 @@ export const SERVICES: Service[] = [
       "Collection of right-to-work, DBS and reference documentation against each candidate",
       "A clean hand-off into induction and mandatory training once someone is appointed",
     ],
+    packages: "Included in the Growth, Pro and Enterprise packages.",
     color: "#16a34a",
     icon: UserPlus,
   },
@@ -140,6 +143,7 @@ export const SERVICES: Service[] = [
       "Responses collected centrally and exportable for analysis",
       "Findings that feed straight into your quality meetings and action plans",
     ],
+    packages: "Included in the Pro and Enterprise packages.",
     color: "#0891b2",
     icon: MessageSquare,
   },

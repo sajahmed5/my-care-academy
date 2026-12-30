@@ -221,7 +221,7 @@ function FeatureExceptions({
               const on = choice === "follow" ? inPackage : choice === "on";
               const note = byFeature.get(f.key)?.note;
               const hint = featureHint(f.key);
-              // "Not in Starter" alone read as "it is the basic one" (#74).
+              // "Not in Training only" alone read as "it is the basic one" (#74).
               const from = PACKAGE_TIERS.find((t) => (tierFeatures[t.value] ?? []).includes(f.key));
               return (
                 <div

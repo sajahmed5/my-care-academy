@@ -167,6 +167,20 @@ export default function TrainingPage() {
                     </li>
                   ))}
                 </ul>
+                {service.packages && (
+                  <p className="mt-5 border-t border-[#134f63]/10 pt-4 text-sm text-[#0f2f3c]/70">
+                    <span className="font-semibold text-[#0f2f3c]">{service.packages}</span> Not part of Training only,
+                    which is online training and nothing else.{" "}
+                    <Link href="/training/pricing" className="font-semibold text-[#0f2f3c] underline underline-offset-2">
+                      Compare the packages
+                    </Link>
+                    , or{" "}
+                    <Link href="/contact?topic=pricing" className="font-semibold text-[#0f2f3c] underline underline-offset-2">
+                      ask us for a price
+                    </Link>{" "}
+                    for just this.
+                  </p>
+                )}
               </div>
             </div>
           </Section>

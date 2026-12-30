@@ -14,7 +14,7 @@ const row = (check: string, tone: "alert" | "warn"): AttentionRow => ({
 });
 
 describe("complianceChecks", () => {
-  it("is training alone for Starter", () => {
+  it("is training alone for Training only", () => {
     expect(complianceChecks({})).toEqual(["training"]);
   });
 

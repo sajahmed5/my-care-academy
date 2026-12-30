@@ -268,7 +268,6 @@ export default function Home() {
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <PillLink href="/training/pricing" tone="white">See pricing <Arrow /></PillLink>
-              <span className="text-sm text-white/75">Unlimited staff accounts</span>
             </div>
           </article>
         </div>

@@ -80,7 +80,7 @@ const DUE_PAGES: MenuLink[] = [
 const ORG_MENU: MenuItem[] = [
   { label: "Today", href: "/org" },
   // Everything falling due, from every add-on, as tabs on one page. Every
-  // tab starts at Growth, so Starter doesn't get it.
+  // tab starts at Growth, so Training only doesn't get it.
   { label: "Due", href: "/org/due", feature: "people.supervisions", due: true, children: DUE_PAGES },
   {
     label: "People",

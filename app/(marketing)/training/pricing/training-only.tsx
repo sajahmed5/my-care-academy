@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import {
@@ -42,6 +43,14 @@ export default function TrainingOnly({ features }: { features: string[] }) {
           system, and the rate drops as your team grows: the first 15 at one rate, the next 10 at a lower one, and so
           on. Best for teams of up to {GROWTH_FROM_CARERS - 1} carers: from {GROWTH_FROM_CARERS}, Growth costs less
           and includes unlimited carers.
+        </p>
+        <p className="mt-3 max-w-md text-[#0f2f3c]/70">
+          This is online training and nothing else. Want something from a bigger package, such as HR or audits, without
+          taking the whole package?{" "}
+          <Link href="/contact?topic=pricing" className="font-semibold text-[#8a4d0c] underline underline-offset-2">
+            Talk to us
+          </Link>{" "}
+          and we can agree a price.
         </p>
         <ul className="mt-4 space-y-2.5 text-sm">
           {features.map((f) => (

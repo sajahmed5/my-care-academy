@@ -53,11 +53,12 @@ const FAQ: [string, string][] = [
   ["How is the per-carer price worked out?", `In bands, like income tax: your first ${CARER_BANDS[0].upTo} carers are ${FIRST_BAND} each, carers ${CARER_BANDS[0].upTo + 1} to ${CARER_BANDS[1].upTo} are ${gbp(CARER_BANDS[1].gbp)}, ${CARER_BANDS[1].upTo + 1} to ${CARER_BANDS[2].upTo} are ${gbp(CARER_BANDS[2].gbp)} and anyone over ${CARER_BANDS[2].upTo} is ${LAST_BAND}. A team of ${EXAMPLE.carers} pays ${EXAMPLE.parts.map((p) => `${p.count} × ${gbp(p.gbp)}`).join(" plus ")}, which is ${gbp(EXAMPLE.total)} a month.`],
   ["Who counts as a carer?", "Anyone with a learner account that month. Managers and admin users are free on every plan."],
   ["What happens when someone leaves?", "Mark them as a leaver and they stop counting from the next bill. Their certificates and training record stay on file."],
+  ["What if I want one or two extras, but not a full package?", "Training only is online training and nothing else. If you'd like something from a bigger package without taking the whole package, talk to us and we can agree a price."],
   ["Can I start with training and add a package later?", "Yes. Move up whenever you like; the per-carer charge stops and the flat package price takes over."],
   [`What happens when my team passes ${GROWTH_FROM_CARERS - 1} carers?`, `At ${GROWTH_FROM_CARERS} carers, Training only would cost more than Growth, which is ${gbp(FLAT_PRICE_GBP.core_forms)} a month for unlimited carers and includes the HR pack. We'll ask whether you'd like to move to Growth. You can stay on Training only if you prefer.`],
   ["Which courses are included?", "The full library of 59 CQC-aligned care courses, with interactive content, a 20-question assessment and a branded, verifiable certificate for each."],
   ["Can carers do the training on their phones?", "Yes. Courses are built for phones first, and most are finished in one sitting."],
-  ["Is there a contract?", "Growth, Pro and Enterprise are a 12-month contract, billed monthly. Training only is monthly rolling. Prices exclude VAT."],
+  ["Is there a contract?", "Growth, Pro and Enterprise are a 12-month contract, billed monthly. Training only is monthly rolling, and you can cancel any time. Prices exclude VAT."],
   [`Why is Enterprise "from" ${gbp(FLAT_PRICE_GBP.full)}?`, `Enterprise includes face-to-face training, Care Certificate assessment and bespoke reports, which we deliver for your service rather than switch on. ${gbp(FLAT_PRICE_GBP.full)} a month covers a typical provider; we quote a firm figure once we know your size.`],
   ["What about mock CQC inspections and management support?", "Those are quoted separately, based on the size of your service. Ask us and we will talk it through."],
 ];
@@ -126,7 +127,7 @@ export default function TrainingPricingPage() {
         </div>
         <p className="mt-4 text-center text-sm text-[#0f2f3c]/70">
           Prices exclude VAT. Packages are a 12-month contract, billed monthly. Training only is billed monthly on the
-          carers you have that month.
+          carers you have that month, and you can cancel any time.
         </p>
       </Section>
 
@@ -189,8 +190,8 @@ export default function TrainingPricingPage() {
           <div>
             <H2>Mock inspections and management support</H2>
             <p className="mt-3 text-[#0f2f3c]/70">
-              A mock CQC inspection, help with governance, ISO standards, recruitment or client feedback is quoted for
-              your service, not sold as a plan. Most providers start with a mock inspection and go from there.
+              A mock CQC inspection, or hands-on help with governance or ISO standards, is quoted for your service, not
+              sold as a plan. Most providers start with a mock inspection and go from there.
             </p>
           </div>
           <div className="flex md:justify-end">

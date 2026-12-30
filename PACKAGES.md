@@ -4,10 +4,9 @@ Agreed with Saj on 29 Oct 2026. Nothing below is built yet: the next step is
 mock-ups of the new and changed screens, then the build once they're approved.
 
 Each package includes everything in the one below. A customer buys a whole
-package; there are no single add-ons for now.
+package, or agrees a price with us for a feature on its own (30 Dec 2026).
 
-Prices (Saj, 9 Nov 2026; Growth, Pro and Enterprise changed 19 Nov 2026, `lib/pricing.ts`). Training only (called Starter
-until 9 Nov 2026) is per carer a month, in marginal bands: the first 15
+Prices (Saj, 9 Nov 2026; Growth, Pro and Enterprise changed 19 Nov 2026, `lib/pricing.ts`). Training only is per carer a month, in marginal bands: the first 15
 carers at £5, carers 16–25 at £4.50, 26–50 at £4, 51 and over at £3.50, so a
 team of 20 pays 15 × £5 + 5 × £4.50 = £97.50. Managers and office workers are
 not charged for, nor is a deactivated carer. Monthly rolling. The three
@@ -116,7 +115,7 @@ Package keys stay as they are (`core`, `core_forms`, `core_recruitment`,
 
 | Feature | Today | Agreed |
 |---|---|---|
-| `recruitment.tracker` | Pro | **Growth** (HR pack; briefly Starter on 30 Oct 2026) |
+| `recruitment.tracker` | Pro | **Growth** (HR pack; briefly Training only on 30 Oct 2026) |
 | `people.supervisions`, `people.competency` | Pro | **Growth** (Staff Audits) |
 | `forms.builder` | Growth | **Pro** |
 | `documents.library` | Growth | **Pro**, merged with the pack |
@@ -132,21 +131,21 @@ Package keys stay as they are (`core`, `core_forms`, `core_recruitment`,
 New keys for the new parts (HR pack beyond recruitment, the client list,
 holidays) are settled when the build is planned.
 
-Nobody loses anything: on 29 Oct 2026 two organisations are on Starter and
+Nobody loses anything: on 29 Oct 2026 two organisations are on Training only and
 one on Enterprise, none on Growth or Pro, and the only classroom session ever
 recorded belongs to the Enterprise one.
 
-## Starter is online training only (30 Oct 2026)
+## Training only is online training and nothing else (30 Oct 2026)
 
-A platform admin ticked `recruitment.tracker` for Starter on 29 Oct 2026, and
+A platform admin ticked `recruitment.tracker` for Training only on 29 Oct 2026, and
 for part of 30 Oct the HR pack was in every package. Later that day Saj set
-the packages back to his original spreadsheet: **Starter is online training
+the packages back to his original spreadsheet: **Training only is online training
 only; Growth is training, recruitment and Staff Audits.** The HR pack is
 never split — a part of it can't sit in one package and another part in a
 different one — so all of it starts at Growth, and each new HR part
 (whatever key it is built on) goes in Growth and up.
 
-Nothing was deleted: a Starter company's HR records stay, out of sight until
+Nothing was deleted: a Training only company's HR records stay, out of sight until
 it moves to Growth. On 30 Oct 2026 that was Norwood Drive (one candidate)
 and the Starter Pack demo company.
 
@@ -201,3 +200,13 @@ because every add-on after them uses them.
 10. **Face-to-face training** — sessions, closed days, booking, the register.
 11. **Bespoke reports** — requests, the report builder, scheduled sending.
 12. **MyRoster read-only pages** — once MyRoster has the API in MYROSTER.md.
+
+## What the website says (Ammara, 30 Dec 2026)
+
+- Training only is online training and nothing else, charged per carer:
+  nothing on the site may call learners unlimited without naming Growth and up.
+- Someone who wants a feature without its whole package is asked to talk to
+  us, and a price is agreed (Settings can switch one feature on for one company).
+- Care Certificate workplace sign-off is part of Enterprise, not an add-on.
+- "Cancel any time" is Training only. Growth, Pro and Enterprise are 12-month
+  contracts.

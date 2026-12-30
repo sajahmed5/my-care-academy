@@ -42,7 +42,7 @@ describe("applySubscriptionToOrg (what the webhook does)", () => {
     expect(await has(org, "recruitment.tracker")).toBe(true);
   });
 
-  it("cancelling downgrades to Starter and the add-ons go with it", async () => {
+  it("cancelling downgrades to Training only and the add-ons go with it", async () => {
     const admin = adminClient();
     const org = await createOrg(`Bill Cancel ${RUN}`);
     orgIds.push(org);
@@ -63,7 +63,7 @@ describe("applySubscriptionToOrg (what the webhook does)", () => {
     expect(data?.package_tier).toBe("core");
     expect(await has(org, "forms.builder")).toBe(false);
     expect(await has(org, "people.supervisions")).toBe(false);
-    // Starter is online training only (PACKAGES.md, 30 Oct 2026).
+    // Training only is online training only (PACKAGES.md, 30 Oct 2026).
     expect(await has(org, "recruitment.tracker")).toBe(false);
   });
 

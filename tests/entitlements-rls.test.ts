@@ -27,7 +27,7 @@ const orgIds: string[] = [];
 
 let tierOnly: SupabaseClient; // Growth, no overrides
 let overriddenOff: SupabaseClient; // Growth, forms forced off
-let overriddenOn: SupabaseClient; // Starter, Care Certificate forced on
+let overriddenOn: SupabaseClient; // Training only, Care Certificate forced on
 
 async function orgAdminOn(
   tier: string,
@@ -105,7 +105,7 @@ describe("my_entitlements", () => {
     const { data, error } = await overriddenOn.rpc("my_entitlements");
     expect(error).toBeNull();
     expect((data as string[]).sort()).toEqual(
-      // Starter is online training only (PACKAGES.md, 30 Oct 2026).
+      // Training only is online training only (PACKAGES.md, 30 Oct 2026).
       [
         "training.courses",
         "training.matrix",
