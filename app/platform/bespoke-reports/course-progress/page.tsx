@@ -12,6 +12,7 @@ import {
   percent,
   plural,
   readChoice,
+  rowTime,
   statusLabel,
   usersLabel,
   type Totals,
@@ -137,7 +138,7 @@ function Results({ run, query }: { run: ProgressRun; query: string }) {
                         </span>
                       )}
                     </td>
-                    <td className={`${cell} tabular-nums`}>{r.timeSpent === null ? "" : hoursMinutes(r.timeSpent)}</td>
+                    <td className={`${cell} tabular-nums`}>{rowTime(r)}</td>
                     <td className={`${cell} tabular-nums`}>{r.attempts}</td>
                     <td className={`${cell} whitespace-nowrap tabular-nums ${r.overdue ? "font-bold text-red-700" : ""}`}>
                       {shortDay(r.dueOn)}
@@ -155,7 +156,8 @@ function Results({ run, query }: { run: ProgressRun; query: string }) {
         </div>
         <p className="text-sm text-muted-foreground">
           A date in red is overdue: past its due date on {formatDate(run.runAt)} and not completed. Expired means the course was passed but the
-          certificate has run out, so it isn&apos;t counted as completed. Time spent is hours and minutes.
+          certificate has run out, so it isn&apos;t counted as completed. Time spent is hours and minutes; &ldquo;est.&rdquo; is an
+          estimate, where the time recorded was wrong.
         </p>
       </section>
     </>

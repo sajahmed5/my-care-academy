@@ -23,6 +23,7 @@ const FORMATS = [
   "dd/mm/yyyy",
   "0%",
   "[h]:mm",
+  '[h]:mm" est."',
   '#,##0" learners"',
   '#,##0" courses"',
   '0%" complete"',
@@ -135,7 +136,9 @@ export function progressSheet(run: ProgressRun, looks = new Looks()): { sheet: X
         c(r.assignedOn && excelDate(r.assignedOn), "dd/mm/yyyy"),
         c(statusLabel(r.status), "General", statusFont),
         c(r.progress === null ? null : r.progress / 100, "0%"),
-        c(r.timeSpent === null ? null : r.timeSpent / 86_400, "[h]:mm"),
+        r.timeEstimated && !r.timeSpent
+          ? c("not known")
+          : c(r.timeSpent === null ? null : r.timeSpent / 86_400, r.timeEstimated ? '[h]:mm" est."' : "[h]:mm"),
         c(r.attempts),
         c(r.dueOn && excelDate(r.dueOn), "dd/mm/yyyy", r.overdue ? FONT.boldRed : FONT.plain),
       ];

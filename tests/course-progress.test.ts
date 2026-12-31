@@ -8,9 +8,11 @@ import {
   oneDecimal,
   percent,
   readChoice,
+  rowTime,
   statusLabel,
   type ProgressRow,
 } from "../lib/bespoke/course-progress";
+import { formatTimeSpent } from "../lib/org-learner";
 import type { ProgressRun } from "../lib/bespoke/course-progress-load";
 import { progressSheet, renderProgressXlsx } from "../lib/bespoke/course-progress-xlsx";
 
@@ -105,6 +107,15 @@ describe("the rules", () => {
     const r = buildProgressReport([ORGS[0]], [{ ...ROWS[0], status: "expired" }], RUN_ON);
     expect(r.grand).toMatchObject({ completed: 0, expired: 1, overdue: 1 });
     expect(statusLabel("expired")).toBe("Expired");
+  });
+
+  it("marks an estimate, and says when there is nothing to go on", () => {
+    expect(rowTime({ timeSpent: 960, timeEstimated: true })).toBe("0:16 est.");
+    expect(rowTime({ timeSpent: 0, timeEstimated: true })).toBe("not known");
+    expect(rowTime({ timeSpent: 960, timeEstimated: false })).toBe("0:16");
+    expect(formatTimeSpent(960, true)).toBe("about 16 min (estimated)");
+    expect(formatTimeSpent(0, true)).toBe("not known");
+    expect(formatTimeSpent(960, false)).toBe("16 min");
   });
 
   it("runs hours past a day", () => expect(hoursMinutes(27 * 3600 + 5 * 60)).toBe("27:05"));

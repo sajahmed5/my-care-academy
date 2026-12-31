@@ -42,6 +42,8 @@ export interface CourseEnrolmentRow {
   expectedSeconds: number | null;
   /** Tracked in-course time. Null when nothing has been tracked yet. */
   actualSeconds: number | null;
+  /** That time is an estimate (enrolments.time_spent_original). */
+  actualEstimated: boolean;
   /** When they completed it — from the newest certificate, since enrolments
    *  carry no completed_at. Null unless completed (issue #23). */
   completedAt: string | null;
@@ -74,9 +76,9 @@ export async function loadCourseStats(
     supabase.from("courses").select("id, title, estimated_minutes").order("title"),
     training
       ? Promise.resolve(training).then((t) => t.enrolments)
-      : fetchAll<{ id: string; course_id: string; status: string; time_spent: number | null }>(
+      : fetchAll<{ id: string; course_id: string; status: string; time_spent: number | null; time_spent_original?: number | null }>(
           (f, t) => {
-            let q = supabase.from("enrolments").select("id, course_id, status, time_spent");
+            let q = supabase.from("enrolments").select("id, course_id, status, time_spent, time_spent_original");
             if (orgId) q = q.eq("organisation_id", orgId);
             return q.order("id").range(f, t);
           },
@@ -111,7 +113,8 @@ export async function loadCourseStats(
     if (e.status === "in_progress") agg.inProgress += 1;
     if (e.status === "completed") {
       agg.completions += 1;
-      if (e.time_spent && e.time_spent > 0) agg.times.push(e.time_spent);
+      // An estimate is itself an average: only measured times count here.
+      if (e.time_spent && e.time_spent > 0 && e.time_spent_original == null) agg.times.push(e.time_spent);
     }
     byCourse.set(e.course_id, agg);
   }
@@ -163,7 +166,7 @@ export async function loadCourseEnrolmentRows(
     fetchAll((f, t) => {
       let q = supabase
         .from("enrolments")
-        .select("id, user_id, course_id, status, progress, time_spent");
+        .select("id, user_id, course_id, status, progress, time_spent, time_spent_original");
       if (orgId) q = q.eq("organisation_id", orgId);
       if (courseId) q = q.eq("course_id", courseId);
       return q.order("id").range(f, t);
@@ -218,6 +221,7 @@ export async function loadCourseEnrolmentRows(
         attempts: attemptCount.get(`${e.user_id}:${e.course_id}`) ?? 0,
         expectedSeconds: minutesToSeconds(c.estimatedMinutes),
         actualSeconds: e.time_spent && e.time_spent > 0 ? e.time_spent : null,
+        actualEstimated: e.time_spent_original != null,
         completedAt: e.status === "completed" ? (cert?.issuedAt ?? null) : null,
         certificateId: e.status === "completed" ? (cert?.id ?? null) : null,
       };

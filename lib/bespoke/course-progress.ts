@@ -25,6 +25,8 @@ export interface ProgressRow {
   progress: number | null;
   /** Seconds: the spec assumed minutes, but enrolments.time_spent is seconds. */
   timeSpent: number | null;
+  /** The time is an estimate: the timer's own figure was wrong. */
+  timeEstimated?: boolean;
   attempts: number | null;
   dueOn: string | null;
 }
@@ -127,6 +129,13 @@ export function buildProgressReport(chosen: { id: string; name: string }[], rows
 export function hoursMinutes(seconds: number): string {
   const minutes = Math.round(Math.max(0, seconds) / 60);
   return `${Math.floor(minutes / 60).toLocaleString("en-GB")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+/** One row's time, an estimate marked as one: "0:16 est.", or "not known" where there was nothing to go on. */
+export function rowTime(r: Pick<ProgressRow, "timeSpent" | "timeEstimated">): string {
+  if (r.timeSpent === null) return "";
+  if (!r.timeEstimated) return hoursMinutes(r.timeSpent);
+  return r.timeSpent > 0 ? `${hoursMinutes(r.timeSpent)} est.` : "not known";
 }
 
 export const percent = (share: number | null): string => (share === null ? "—" : `${Math.round(share * 100)}%`);

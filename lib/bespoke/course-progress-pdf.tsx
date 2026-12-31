@@ -1,7 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { CERTIFICATE_LOGO } from "@/lib/certificate-logo";
-import { COURSE_PROGRESS_TITLE, hoursMinutes, oneDecimal, percent, plural, statusLabel, usersLabel, type Totals } from "./course-progress";
+import { COURSE_PROGRESS_TITLE, hoursMinutes, oneDecimal, percent, plural, rowTime, statusLabel, usersLabel, type Totals } from "./course-progress";
 import type { ProgressRun } from "./course-progress-load";
 
 /**
@@ -89,7 +89,7 @@ function Doc({ run, pageEach }: { run: ProgressRun; pageEach: boolean }) {
                   <Text style={[s.pill, STATUS[r.status] ?? STATUS.not_started]}>{statusLabel(r.status)}</Text>
                 </View>
                 <Text style={[s.cell, { width: WIDTHS[5] }]}>{r.progress === null ? "" : `${r.progress}%`}</Text>
-                <Text style={[s.cell, { width: WIDTHS[6] }]}>{r.timeSpent === null ? "" : hoursMinutes(r.timeSpent)}</Text>
+                <Text style={[s.cell, { width: WIDTHS[6] }]}>{rowTime(r)}</Text>
                 <Text style={[s.cell, { width: WIDTHS[7] }]}>{r.attempts ?? ""}</Text>
                 <Text style={[s.cell, { width: WIDTHS[8] }, ...(r.overdue ? [{ color: "#b42318", fontFamily: "Helvetica-Bold" }] : [])]}>{day(r.dueOn)}</Text>
               </View>

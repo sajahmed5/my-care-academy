@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { CourseEnrolmentRow } from "@/lib/course-stats";
-import { formatDuration } from "@/lib/org-learner";
+import { formatDuration, formatTimeSpent } from "@/lib/org-learner";
 import { isAssessmentDue } from "@/lib/engine-logic";
 import {
   newestFirst,
@@ -40,6 +40,11 @@ const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
 
 const actualSeconds = (r: CourseEnrolmentRow) =>
   r.status === "completed" ? r.actualSeconds : null;
+
+const fmtActual = (r: CourseEnrolmentRow) => {
+  const seconds = actualSeconds(r);
+  return seconds !== null && r.actualEstimated ? formatTimeSpent(seconds, true) : fmtTime(seconds);
+};
 
 type SortKey = "course" | "learner" | "status" | "attempts" | "expected" | "actual";
 
@@ -86,7 +91,6 @@ export function CourseEnrolmentsTable({
   /** The signed-in person: their own unfinished rows get a Do this course link. */
   currentUserId?: string;
 }) {
-  const actual = actualSeconds;
   const { sorted, sort, toggle } = useTableSort(rows, SORT_COLUMNS);
   const badgeFor = (r: CourseEnrolmentRow) =>
     STATUS_BADGE[
@@ -112,7 +116,7 @@ export function CourseEnrolmentsTable({
         fmtDate(r.completedAt),
         String(r.attempts),
         fmtTime(r.expectedSeconds),
-        fmtTime(actual(r)),
+        fmtActual(r),
       ]
         .map(csvCell)
         .join(","),
@@ -207,7 +211,7 @@ export function CourseEnrolmentsTable({
                       {fmtTime(r.expectedSeconds)}
                     </td>
                     <td className="px-3 py-2 text-muted-foreground">
-                      {fmtTime(actual(r))}
+                      {fmtActual(r)}
                     </td>
                   </tr>
                 );

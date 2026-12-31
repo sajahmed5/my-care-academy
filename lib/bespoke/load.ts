@@ -110,7 +110,7 @@ class Reader {
   }
 
   private enrolments() {
-    return this.all("enrolments", "id, user_id, course_id, status, progress, time_spent, due_date, completion_count, assigned_at, created_at");
+    return this.all("enrolments", "id, user_id, course_id, status, progress, time_spent, time_spent_original, due_date, completion_count, assigned_at, created_at");
   }
 
   private overdue(e: Record<string, unknown>): boolean {
@@ -160,7 +160,8 @@ class Reader {
             progress: (e.progress as number | null) ?? 0,
             assigned_at: day(e.assigned_at ?? e.created_at),
             due_date: day(e.due_date),
-            time_spent: e.time_spent == null ? null : Math.round((e.time_spent as number) / 60),
+            // A builder's report has no way to mark an estimate, so it leaves the time blank.
+            time_spent: e.time_spent == null || e.time_spent_original != null ? null : Math.round((e.time_spent as number) / 60),
             completions: (e.completion_count as number | null) ?? 0,
           })),
         );

@@ -28,6 +28,7 @@ interface EnrolmentRow {
   status: string;
   progress: number | null;
   time_spent: number | null;
+  time_spent_original: number | null;
   attempt_count: number | null;
   assigned_at: string | null;
   due_date: string | null;
@@ -52,7 +53,7 @@ export async function runCourseProgress(
       let q = db
         .from("enrolments")
         .select(
-          "organisation_id, user_id, status, progress, time_spent, attempt_count, assigned_at, due_date, users!inner(full_name, email, status), courses!inner(title)",
+          "organisation_id, user_id, status, progress, time_spent, time_spent_original, attempt_count, assigned_at, due_date, users!inner(full_name, email, status), courses!inner(title)",
         )
         .in("organisation_id", ids);
       if (!choice.includeInactive) q = q.eq("users.status", "active");
@@ -69,6 +70,7 @@ export async function runCourseProgress(
         status: e.status,
         progress: e.progress,
         timeSpent: e.time_spent,
+        timeEstimated: e.time_spent_original !== null,
         attempts: e.attempt_count,
         dueOn: e.due_date,
       });

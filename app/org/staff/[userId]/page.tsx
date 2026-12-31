@@ -62,7 +62,7 @@ import { endOfMonthISO } from "@/lib/assign";
 import { isOverdue, isAssessmentDue, expiryFlag } from "@/lib/engine-logic";
 import {
   loadOrgLearnerTraining,
-  formatDuration,
+  formatTimeSpent,
   type OrgEnrolment,
 } from "@/lib/org-learner";
 import { formatDate } from "@/lib/dates";
@@ -701,7 +701,7 @@ export default async function StaffDetailPage({
                             </div>
                             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                               <span>{pct}% content</span>
-                              <span>Time spent: {formatDuration(e.time_spent)}</span>
+                              <span>Time spent: {formatTimeSpent(e.time_spent, e.time_estimated)}</span>
                               <span>Assigned {fmtDate(e.assigned_at)}</span>
                               {e.due_date && <span>Due {fmtDate(e.due_date)}</span>}
                             </div>

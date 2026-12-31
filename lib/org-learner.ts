@@ -4,6 +4,8 @@ import type { Enrolment, Certificate } from "@/lib/learner-stats";
 /** An enrolment plus the time the learner has spent in the course content. */
 export interface OrgEnrolment extends Enrolment {
   time_spent: number; // seconds
+  /** The time is an estimate: the timer's own figure was wrong (enrolments.time_spent_original). */
+  time_estimated: boolean;
   /** When a reminder last went out for this enrolment, so the staff page can
    *  show it under its Remind button the way the learners list does. */
   last_reminder_at: string | null;
@@ -71,7 +73,7 @@ export async function loadOrgLearnerTraining(
       supabase
         .from("enrolments")
         .select(
-          "id, course_id, status, progress, time_spent, due_date, assigned_at, attempt_count, completion_count, last_reminder_at, courses(title, topics(title))",
+          "id, course_id, status, progress, time_spent, time_spent_original, due_date, assigned_at, attempt_count, completion_count, last_reminder_at, courses(title, topics(title))",
         )
         .eq("user_id", userId)
         .order("assigned_at", { ascending: false }),
@@ -97,6 +99,7 @@ export async function loadOrgLearnerTraining(
       status: e.status,
       progress: e.progress,
       time_spent: e.time_spent ?? 0,
+      time_estimated: e.time_spent_original != null,
       due_date: e.due_date,
       assigned_at: e.assigned_at,
       attempt_count: e.attempt_count ?? 0,
@@ -156,4 +159,10 @@ export function formatDuration(seconds: number): string {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   return m ? `${h}h ${m}m` : `${h}h`;
+}
+
+/** A course's time, an estimate never passing for a measured one: "about 16 min (estimated)". */
+export function formatTimeSpent(seconds: number, estimated: boolean): string {
+  if (!estimated) return formatDuration(seconds);
+  return seconds > 0 ? `about ${formatDuration(seconds)} (estimated)` : "not known";
 }

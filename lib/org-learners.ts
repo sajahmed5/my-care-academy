@@ -165,6 +165,8 @@ export interface OrgEnrolmentRow {
   assigned_at: string;
   last_reminder_at: string | null;
   time_spent: number | null;
+  /** Set when time_spent is an estimate; left out of averages. */
+  time_spent_original?: number | null;
 }
 export interface OrgCertificateRaw {
   id: string;
@@ -215,7 +217,7 @@ export async function loadOrgTraining(
       let q = supabase
         .from("enrolments")
         .select(
-          "id, user_id, course_id, status, progress, due_date, assigned_at, last_reminder_at, time_spent",
+          "id, user_id, course_id, status, progress, due_date, assigned_at, last_reminder_at, time_spent, time_spent_original",
         );
       if (orgId) q = q.eq("organisation_id", orgId);
       return q.order("id").range(f, t);
