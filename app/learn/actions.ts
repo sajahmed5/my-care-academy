@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { refreshDueBadge } from "@/lib/due-badge";
 import { requireStaff } from "@/lib/auth";
+import { creditedSeconds } from "@/lib/course-clock";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -46,7 +47,7 @@ export async function saveProgressAction(
     .update({
       current_block: Math.max(0, input.currentBlock),
       progress: newProgress,
-      time_spent: (enrolment.time_spent ?? 0) + Math.max(0, input.timeSpentDelta),
+      time_spent: (enrolment.time_spent ?? 0) + creditedSeconds(input.timeSpentDelta),
       status,
     })
     .eq("id", input.enrolmentId);

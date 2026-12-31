@@ -6,10 +6,8 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { BlockRenderer } from "@/components/content/block-renderer";
 import { blockLabel, type ContentBlock } from "@/lib/content";
+import { useCourseClock } from "@/components/content/use-course-clock";
 import { saveProgressAction } from "@/app/learn/actions";
-
-// Isolated so the impure clock read stays out of the component/hook bodies.
-const nowMs = () => Date.now();
 
 // A hidden-tab save with nothing new to say is skipped — every app switch on a
 // phone fires one — unless this much time-on-course has built up unsaved, so
@@ -35,7 +33,7 @@ export function CoursePlayer({
     Math.min(Math.max(0, initialBlock), Math.max(0, total - 1)),
   );
   const [finished, setFinished] = useState(false);
-  const startRef = useRef(nowMs());
+  const clock = useCourseClock();
   // What the server last confirmed (it keeps the highest progress it has
   // seen), so a hidden-tab save can tell whether it has anything to add.
   const savedRef = useRef({
@@ -47,7 +45,7 @@ export function CoursePlayer({
   // last successful save; the unsaved time carries over to the next one.
   const persist = useCallback(
     (nextIndex: number, done = false, onlyIfChanged = false) => {
-      const delta = Math.round((nowMs() - startRef.current) / 1000);
+      const delta = clock.seconds();
       // Progress = pages completed (moved past), so being on page 1 reads 0%.
       const reached = Math.max(nextIndex, index);
       const pct = done ? 100 : Math.round((reached / total) * 100);
@@ -60,13 +58,12 @@ export function CoursePlayer({
       ) {
         return;
       }
-      startRef.current = nowMs();
       // Fire-and-forget; RLS ensures it only touches this learner's row.
       void saveProgressAction({
         enrolmentId,
         currentBlock: nextIndex,
         progress: pct,
-        timeSpentDelta: delta,
+        timeSpentDelta: clock.take(),
       }).then((res) => {
         if (res.ok) {
           savedRef.current = {
@@ -76,8 +73,10 @@ export function CoursePlayer({
         }
       });
     },
-    [enrolmentId, index, total],
+    [clock, enrolmentId, index, total],
   );
+
+  useEffect(() => clock.newPage(), [clock, index]);
 
   // Best-effort save if the tab is hidden/closed mid-course — skipped when
   // nothing has moved since the last save, as every app switch lands here.

@@ -5,12 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUp, Check, ListTree, Lock, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useCourseClock } from "@/components/content/use-course-clock";
 import { saveProgressAction } from "@/app/learn/actions";
 import { awardContentStarAction } from "@/app/learn/quiz-actions";
 import { groupSections, type H5PBlock } from "@/lib/content";
-
-// Isolate the impure clock read from the component/hook bodies.
-const nowMs = () => Date.now();
 
 // A hidden-tab save with nothing new to say is skipped — every app switch on a
 // phone fires one — unless this much time-on-course has built up unsaved, so
@@ -71,7 +69,7 @@ export function H5PCoursePlayer({
   const router = useRouter();
   const total = pages.length;
   const containerRef = useRef<HTMLDivElement>(null);
-  const startRef = useRef(nowMs());
+  const clock = useCourseClock();
   const startIndex = Math.min(Math.max(0, initialBlock), total - 1);
   const [index, setIndex] = useState(startIndex);
   const [reached, setReached] = useState(startIndex);
@@ -116,7 +114,7 @@ export function H5PCoursePlayer({
     (pageIndex: number, done = false, onlyIfChanged = false) => {
       const newReached = Math.max(reached, pageIndex);
       setReached(newReached);
-      const delta = Math.round((nowMs() - startRef.current) / 1000);
+      const delta = clock.seconds();
       const pct = done ? 100 : Math.round((newReached / total) * 100);
       const saved = savedRef.current;
       if (
@@ -127,12 +125,11 @@ export function H5PCoursePlayer({
       ) {
         return;
       }
-      startRef.current = nowMs();
       void saveProgressAction({
         enrolmentId,
         currentBlock: pageIndex,
         progress: pct,
-        timeSpentDelta: delta,
+        timeSpentDelta: clock.take(),
       }).then((res) => {
         if (res.ok) {
           savedRef.current = {
@@ -142,7 +139,7 @@ export function H5PCoursePlayer({
         }
       });
     },
-    [enrolmentId, total, reached],
+    [clock, enrolmentId, total, reached],
   );
 
   // Dispatchers we've already hooked (parent + each page's iframe), so we don't
@@ -200,6 +197,7 @@ export function H5PCoursePlayer({
   // learner is actually in the content (not on the intro/contents screens).
   useEffect(() => {
     if (stage !== "course") return;
+    clock.newPage();
     let disposed = false;
     const el = containerRef.current;
     if (!el) return;
@@ -217,6 +215,8 @@ export function H5PCoursePlayer({
     let loaded = false;
     const attach = () => {
       const iframe = el.querySelector("iframe") as HTMLIFrameElement | null;
+      // Touches inside the page stay inside its iframe, so the clock listens there too.
+      if (iframe?.contentDocument) clock.watch(iframe.contentDocument);
       const outer = window.H5P?.externalDispatcher;
       const inner = iframe?.contentWindow?.H5P?.externalDispatcher;
       for (const d of [outer, inner]) {
@@ -266,7 +266,7 @@ export function H5PCoursePlayer({
       // screen (the next effect run early-returns before it clears `el`).
       el.innerHTML = "";
     };
-  }, [index, pages, onXapi, stage]);
+  }, [clock, index, pages, onXapi, stage]);
 
   // Best-effort save if the learner leaves mid-page — skipped when nothing has
   // moved since the last save, as every app switch on a phone lands here.
