@@ -30,7 +30,7 @@ import {
   type ReminderItem,
   type RenewalNotice,
 } from "@/lib/engine-digest";
-import { trialState } from "@/lib/trial";
+import { isPausedCompany } from "@/lib/trial";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -57,6 +57,8 @@ export interface EngineRefs {
   /** Retired courses (30 Oct 2026): no renewal or reminder emails for them. */
   retired: Set<string>;
   orgs: Map<string, string>;
+  /** Suspended, or their free trial has ended: no emails to them or about them. */
+  paused: Set<string>;
   /**
    * Every enrolment, read once per run. Renewals, reminders and engagement
    * each used to page through the whole table themselves — three full reads
@@ -119,7 +121,7 @@ export async function loadEngineRefs(admin: Admin): Promise<EngineRefs> {
   // Every job checks status === "active", so its people read as paused.
   const paused = new Set(
     orgs
-      .filter((o) => o.status === "suspended" || trialState(o.trial_ends_at as string | null).kind === "ended")
+      .filter((o) => isPausedCompany(o.status as string | null, o.trial_ends_at as string | null))
       .map((o) => o.id as string),
   );
   return {
@@ -139,6 +141,7 @@ export async function loadEngineRefs(admin: Admin): Promise<EngineRefs> {
     courses: new Map(courses.map((c) => [c.id as string, c.title as string])),
     retired: new Set(courses.filter((c) => c.retired_at).map((c) => c.id as string)),
     orgs: new Map(orgs.map((o) => [o.id as string, o.name as string])),
+    paused,
     enrolments,
   };
 }
@@ -456,6 +459,7 @@ export async function processEngagement(
   const outbox: Outgoing[] = [];
   let alerts = 0;
   for (const [orgId, s] of byOrg) {
+    if (r.paused.has(orgId)) continue; // nobody there can sign in to do any training
     if (s.total < 3) continue; // ignore tiny samples
     const rate = engagementRate(s.total, s.completed);
     if (rate >= settings.engagementThreshold) continue;
@@ -695,7 +699,7 @@ export async function processPolicyReminders(
   const admin = createAdminClient();
   const r = refs ?? (await loadEngineRefs(admin));
   const entitled = (
-    await Promise.all([...r.orgs.keys()].map(async (id) => ((await hasFeatureForOrg(admin, id, "documents.library")) ? id : null)))
+    await Promise.all([...r.orgs.keys()].filter((id) => !r.paused.has(id)).map(async (id) => ((await hasFeatureForOrg(admin, id, "documents.library")) ? id : null)))
   ).filter((id): id is string => !!id);
   if (entitled.length === 0) return { policyRemindersSent: 0 };
 

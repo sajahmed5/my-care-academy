@@ -7,6 +7,7 @@ import { REPORT_COLUMNS, reportFile, type StoredReport } from "./render";
 import { movesScheduleOn, nextSendOn, scheduleLabel, SEND_FROM_HOUR, storedRecipients, ukHour, type Recipient } from "./schedule";
 import { ukToday } from "./working-days";
 import { scheduledReportEmail } from "./schedule-email";
+import { pausedOrgIds } from "@/lib/paused-orgs";
 
 /**
  * Sending a bespoke report by email (BESPOKE-REPORTS.md): on its schedule,
@@ -103,6 +104,7 @@ export async function processScheduledReports(
   if (dryRun || due.length === 0) return result;
 
   const started = Date.now();
+  const paused = await pausedOrgIds(admin, now);
   const allowed = new Map<string, boolean>();
   for (const s of due) {
     if (Date.now() - started > BUDGET_MS) {
@@ -112,11 +114,11 @@ export async function processScheduledReports(
     const sched = { frequency: s.frequency, weekday: s.weekday, dayOfMonth: s.day_of_month, format: s.format };
     // Moved on only after the report has run and gone (movesScheduleOn); a
     // run the 60 seconds cut short is tried again next hour. One that can
-    // never go — feature off, report archived, nobody to send to — moves on.
+    // never go — feature off, company paused, report archived, nobody to send to — moves on.
     const moveOn = () => admin.from("report_schedules").update({ next_send_on: nextSendOn(sched, today) }).eq("id", s.id);
 
     if (!allowed.has(s.organisation_id)) {
-      allowed.set(s.organisation_id, await hasFeatureForOrg(admin, s.organisation_id, "reports.bespoke"));
+      allowed.set(s.organisation_id, !paused.has(s.organisation_id) && await hasFeatureForOrg(admin, s.organisation_id, "reports.bespoke"));
     }
     const { data: report } = await admin.from("bespoke_reports").select(REPORT_COLUMNS).eq("id", s.report_id).is("archived_at", null).maybeSingle();
     const recipients = storedRecipients(s.recipients);

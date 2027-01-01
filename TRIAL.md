@@ -105,7 +105,9 @@ One change per release commit, as always. All built 30 Oct 2026:
 
 1. Trial date, the platform buttons and the banner (v3.5.0).
 2. The trial ending, and the trial-ended pages (v3.5.1). The daily jobs also
-   send nothing to a paused company's people, and trials aren't in MRR.
+   send nothing to a paused company's people, and trials aren't in MRR. Since
+   v3.19.4 that covers every automatic email, and our own low-engagement
+   alert about them; only the removal warning and notice still come to us.
 3. Trial limits: face-to-face, bespoke reports, AI (v3.5.2).
 4. The day-5 and end-day emails, from the daily job (v3.5.3).
 5. The "You may also be interested in" card (v3.5.4; called "From the same team" until v3.7.0). Hide is per browser (a cookie).

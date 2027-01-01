@@ -10,6 +10,7 @@ import { ukToday } from "@/lib/policy-library";
 import { IDS_PER_REQUEST, orgsWithFeature } from "@/lib/hr/features";
 import { addDays } from "@/lib/hr/probation";
 import { caseSettingsFromRow, deadlines, legalReminders, type HrCase } from "@/lib/hr/cases";
+import { pausedOrgIds } from "@/lib/paused-orgs";
 import type { Admin } from "@/lib/hr/server";
 
 /**
@@ -25,6 +26,7 @@ export async function processCaseReminders(admin: Admin, now: Date, dryRun: bool
   const open = await fetchAll((f, t) => admin.from("hr_cases").select("*").is("closed_on", null).order("id").range(f, t));
   if (!open.length) return { caseReminders: 0 };
   const entitled = await orgsWithFeature(admin, open.map((c) => c.organisation_id as string), "recruitment.tracker");
+  for (const id of await pausedOrgIds(admin, now)) entitled.delete(id);
   if (!entitled.size) return { caseReminders: 0 };
   // A hundred companies a request: a long .in() list overflows the URL.
   const parts = chunk([...entitled], IDS_PER_REQUEST);

@@ -99,6 +99,15 @@ export function trialState(trialEndsAt: string | null | undefined, now: Date = n
   return { kind: "active", endsAt, daysLeft: Math.max(0, daysBetween(ukDateKey(now), ukDateKey(endsAt))) };
 }
 
+/**
+ * Suspended, or its free trial has ended: nobody in it can sign in, so no
+ * automatic email goes to its people, or to us about them. The trial's own
+ * emails (the warning before its records are removed) still go.
+ */
+export function isPausedCompany(status: string | null | undefined, trialEndsAt: string | null | undefined, now: Date = new Date()): boolean {
+  return status === "suspended" || trialState(trialEndsAt, now).kind === "ended";
+}
+
 /** "4 days left", "1 day left", "Last day". */
 export function daysLeftLabel(daysLeft: number): string {
   if (daysLeft <= 0) return "Last day";

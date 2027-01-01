@@ -8,6 +8,7 @@ import { emailButton, emailLayout, emailLinkFallback, esc } from "@/lib/email-la
 import { chunk } from "@/lib/engine-digest";
 import { MAX_REMINDERS, REFERENCE_LINK_DAYS, REMINDER_AFTER_DAYS, refereeRowsFromApplication, reminderDue } from "@/lib/recruitment-references";
 import type { Entry } from "@/lib/recruitment-application";
+import { pausedOrgIds } from "@/lib/paused-orgs";
 
 /**
  * Asking referees, and chasing them (RECRUITMENT.md, release 4). Each request
@@ -129,8 +130,10 @@ export async function chaseReferences(admin: Admin, now: Date, dryRun: boolean):
     .order("id")
     .limit(CHASE_MAX);
   if (error) console.error("reference chase read failed:", error.message);
+  const paused = data?.length ? await pausedOrgIds(admin, now) : new Set<string>();
   const due = (data ?? []).filter(
     (r) =>
+      !paused.has(r.organisation_id as string) &&
       (r.candidates as unknown as { status: string } | null)?.status !== "rejected" &&
       reminderDue(
         {

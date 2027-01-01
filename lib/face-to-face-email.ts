@@ -13,6 +13,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendEmailBatch } from "./email";
 import { emailLayout, esc } from "./email-layout";
 import { nextUkDay, sessionTitle, sessionWhen, ukDay, ukTime } from "./face-to-face";
+import { pausedOrgIds } from "@/lib/paused-orgs";
 
 export type BookingEmailKind = "booked" | "changed" | "reminder" | "cancelled" | "session_cancelled";
 
@@ -215,11 +216,12 @@ export async function processFaceToFaceReminders(
 
   const { data: due } = await admin
     .from("face_to_face_bookings")
-    .select("id")
+    .select("id, organisation_id")
     .in("session_id", ids)
     .eq("status", "booked")
     .is("reminder_sent_at", null);
-  const bookingIds = (due ?? []).map((b) => b.id as string);
+  const paused = due?.length ? await pausedOrgIds(admin, now) : new Set<string>();
+  const bookingIds = (due ?? []).filter((b) => !paused.has(b.organisation_id as string)).map((b) => b.id as string);
   if (dryRun) return { faceToFaceReminders: bookingIds.length };
   return { faceToFaceReminders: await emailBookings(admin, "reminder", bookingIds) };
 }
